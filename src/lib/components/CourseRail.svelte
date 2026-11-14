@@ -480,7 +480,7 @@
 						aria-label={`Unmark class code ${crn} as already enrolled`}
 						onclick={() => ontoggleenrolled?.(crn)}
 					>
-						<Icon name="check" size={16} />
+						<Icon name="close" size={16} />
 					</button>
 				</li>
 			{/each}
@@ -1078,8 +1078,8 @@
 	}
 
 	.unenroll-btn:hover {
-		background-color: var(--color-row-hover);
-		color: var(--color-ok);
+		background-color: var(--color-danger-wash);
+		color: var(--color-danger);
 	}
 
 	.locked-row:last-child {

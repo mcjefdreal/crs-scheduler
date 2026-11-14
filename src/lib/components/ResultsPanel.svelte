@@ -279,12 +279,12 @@
 		}
 		if (notes.length === 0) {
 			return breakdown.enrolledCount > 0
-				? 'No priorities on remaining courses. Already-enrolled priority is excluded.'
+				? 'No priorities on remaining courses. Already-enlisted priority is excluded.'
 				: 'No course priorities set.';
 		}
 		const base = notes.join(' · ');
 		return breakdown.enrolledCount > 0
-			? `${base}. Already-enrolled priority is excluded.`
+			? `${base}. Already-enlisted priority is excluded.`
 			: base;
 	}
 
@@ -296,7 +296,7 @@
 	function availabilityNote(breakdown: ScheduleExplanation): string {
 		const base = "Chance estimate from each section's slots left and demand.";
 		return breakdown.enrolledCount > 0
-			? `${base} Already-enrolled sections count as 1.00.`
+			? `${base} Already-enlisted sections count as 1.00.`
 			: base;
 	}
 
@@ -306,22 +306,22 @@
 		const base = `${count} section${count === 1 ? '' : 's'} start${
 			count === 1 ? 's' : ''
 		} before ${formatTime(options.earliestStartMin)}`;
-		return breakdown.enrolledCount > 0 ? `${base}. Already-enrolled sections are skipped.` : base;
+		return breakdown.enrolledCount > 0 ? `${base}. Already-enlisted sections are skipped.` : base;
 	}
 
 	function dayOffNote(breakdown: ScheduleExplanation): string {
-		if (breakdown.remainingCount === 0) return 'Not applied: all courses already enrolled.';
+		if (breakdown.remainingCount === 0) return 'Not applied: all courses already enlisted.';
 		const days = options.daysOff ?? [];
 		if (days.length === 0) return 'No days off selected.';
 		const names = days.map((day) => DAY_NAMES[day]).filter((name) => name !== undefined);
 		const count = breakdown.offDayHits;
 		const base = `${count} class${count === 1 ? '' : 'es'} on ${names.join(', ')}`;
-		return breakdown.enrolledCount > 0 ? `${base}. Includes already-enrolled classes.` : base;
+		return breakdown.enrolledCount > 0 ? `${base}. Includes already-enlisted classes.` : base;
 	}
 
 	function scopeLabel(breakdown: ScheduleExplanation): string {
 		const count = breakdown.remainingCount;
-		if (count === 0) return 'all courses already enrolled';
+		if (count === 0) return 'all courses already enlisted';
 		return `over ${count} remaining course${count === 1 ? '' : 's'}`;
 	}
 
@@ -484,7 +484,7 @@
 								<span class="section-cell">
 									<span class="section-name">{sectionNameFor(section)}</span>
 									{#if enrolled}
-										<span class="tag enrolled-tag">Enrolled</span>
+										<span class="tag enrolled-tag">Enlisted</span>
 									{/if}
 								</span>
 							</td>
@@ -500,11 +500,12 @@
 										<button
 											type="button"
 											class="btn btn-quiet row-action row-unenroll"
-											aria-label={`Unmark class code ${section.crn} as already enrolled`}
+											aria-label={`Unmark class code ${section.crn} as already enlisted`}
+											title="Unmark as enlisted"
 											onclick={() => onentoggleenrolled?.(section.crn)}
 										>
-											<Icon name="check" size={16} />
-											<span>Unenroll</span>
+											<Icon name="close" size={16} />
+											<span>Unenlist</span>
 										</button>
 									{:else}
 										<LockButton
@@ -523,7 +524,8 @@
 										<button
 											type="button"
 											class="btn btn-quiet row-action row-enroll"
-											aria-label={`Mark class code ${section.crn} as already enrolled`}
+											aria-label={`Mark class code ${section.crn} as already enlisted`}
+											title="Mark as enlisted"
 											onclick={() => onentoggleenrolled?.(section.crn)}
 										>
 											<Icon name="check" size={16} />
@@ -561,7 +563,7 @@
 			</p>
 			<p class="meta">
 				Sorted by {SORT_LINE[sort]}{enrolledSet.size > 0
-					? ` · ${enrolledSet.size} already enrolled`
+					? ` · ${enrolledSet.size} already enlisted`
 					: ''}{search ? ` · ${visible.length} shown` : ''}
 			</p>
 			{#if schedules.length === 50}

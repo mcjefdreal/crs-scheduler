@@ -156,8 +156,8 @@
 		if (enrolledMissing.length === 0) return '';
 		const list = enrolledMissing.map((crn) => `Class Code ${crn}`).join(' and ');
 		return enrolledMissing.length === 1
-			? `${list} is marked enrolled but is not in your loaded courses. Unenroll it or refresh the course.`
-			: `${list} are marked enrolled but are not in your loaded courses. Unenroll them or refresh the courses.`;
+			? `${list} is marked enlisted but is not in your loaded courses. Unenlist it or refresh the course.`
+			: `${list} are marked enlisted but are not in your loaded courses. Unenlist them or refresh the courses.`;
 	});
 	const compareSchedules = $derived(
 		compareIds
@@ -351,7 +351,7 @@
 	function toggleEnrolled(crn: number): void {
 		const wasEnrolled = enrolledCrns.includes(crn);
 		takeSnapshot(
-			wasEnrolled ? `Unmarked class code ${crn}.` : `Marked class code ${crn} as already enrolled.`
+			wasEnrolled ? `Unmarked class code ${crn}.` : `Marked class code ${crn} as already enlisted.`
 		);
 		enrolledCrns = wasEnrolled
 			? enrolledCrns.filter((value) => value !== crn)
@@ -360,17 +360,17 @@
 		clearGenerated();
 		conflictNotice = '';
 		enrolledMissing = [];
-		announce(wasEnrolled ? `Unmarked class code ${crn}.` : `Marked class code ${crn} as already enrolled.`);
+		announce(wasEnrolled ? `Unmarked class code ${crn}.` : `Marked class code ${crn} as already enlisted.`);
 	}
 
 	function clearEnrolled(): void {
 		if (enrolledCrns.length === 0) return;
-		takeSnapshot(`Cleared ${plural(enrolledCrns.length, 'enrolled class code')}.`);
+		takeSnapshot(`Cleared ${plural(enrolledCrns.length, 'enlisted class code')}.`);
 		enrolledCrns = [];
 		saveEnrolled();
 		clearGenerated();
 		conflictNotice = '';
-		announce('Cleared all enrolled class codes.');
+		announce('Cleared all enlisted class codes.');
 	}
 
 	function clearGenerated(): void {
@@ -704,12 +704,12 @@
 		const firstEnrolled = enrolledCrns.includes(first);
 		const secondEnrolled = enrolledCrns.includes(second);
 		if (firstEnrolled && secondEnrolled) {
-			return `Already-enrolled class codes ${first} and ${second} conflict. Unenroll one of them.`;
+			return `Already-enlisted class codes ${first} and ${second} conflict. Unenlist one of them.`;
 		}
 		if (firstEnrolled || secondEnrolled) {
 			const enrolled = firstEnrolled ? first : second;
 			const locked = firstEnrolled ? second : first;
-			return `Already-enrolled class code ${enrolled} conflicts with class code ${locked}. Unenroll ${enrolled} or unlock ${locked}.`;
+			return `Already-enlisted class code ${enrolled} conflicts with class code ${locked}. Unenlist ${enrolled} or unlock ${locked}.`;
 		}
 		return `Class Code ${first} and Class Code ${second} conflict. Unlock one of them to generate schedules.`;
 	}
@@ -746,8 +746,8 @@
 				const list = enrolledMissing.join(', ');
 				announce(
 					enrolledMissing.length === 1
-						? `Enrolled class code ${list} is not in your loaded courses.`
-						: `Enrolled class codes ${list} are not in your loaded courses.`
+						? `Enlisted class code ${list} is not in your loaded courses.`
+						: `Enlisted class codes ${list} are not in your loaded courses.`
 				);
 			} else {
 				enrolledMissing = [];
@@ -1129,7 +1129,7 @@
 						<div class="canvas-notice">
 							<Notice
 								kind="danger"
-								title="Enrolled class codes not found"
+								title="Enlisted class codes not found"
 								detail={enrolledMissingDetail}
 								ondismiss={() => (enrolledMissing = [])}
 							/>

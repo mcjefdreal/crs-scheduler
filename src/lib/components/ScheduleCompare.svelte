@@ -205,7 +205,7 @@
 												<span class="cell-head">
 													<span class="cell-code">{cell.section.code}</span>
 													{#if enrolledSet.has(cell.section.crn)}
-														<span class="tag cell-enrolled">Enrolled</span>
+														<span class="tag cell-enrolled">Enlisted</span>
 													{/if}
 												</span>
 												{#each meetingLines(cell.section) as line, lineIndex (lineIndex)}

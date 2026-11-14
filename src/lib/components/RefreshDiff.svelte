@@ -47,7 +47,7 @@
 				<span class="code">{item.code}</span>
 				<span class="crn">Class Code {item.crn}</span>
 				{#if enrolledSet.has(item.crn)}
-					<span class="tag enrolled-tag">Enrolled</span>
+					<span class="tag enrolled-tag">Enlisted</span>
 				{/if}
 			</span>
 			<span class="course">{item.courseName}</span>
@@ -103,7 +103,7 @@
 										<span class="code">{item.code}</span>
 										<span class="crn">Class Code {item.crn}</span>
 										{#if enrolledSet.has(item.crn)}
-											<span class="tag enrolled-tag">Enrolled</span>
+											<span class="tag enrolled-tag">Enlisted</span>
 										{/if}
 									</span>
 									<span class="course">{item.courseName}</span>

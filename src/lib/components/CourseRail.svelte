@@ -301,7 +301,7 @@
 								<span class="course-meta">
 									{plural(meta?.sections ?? course.sections.length, 'section')}{#if meta && meta.restricted > 0}
 										· {meta.restricted} restricted{/if}{#if enrolledCount > 0}
-										· {enrolledCount} enrolled{/if}
+										· {enrolledCount} enlisted{/if}
 								</span>
 							</span>
 						</button>
@@ -404,10 +404,11 @@
 													type="button"
 													class="tag enrolled-tag enrolled-toggle"
 													aria-pressed="true"
-													aria-label={`Unmark class code ${section.crn} as already enrolled`}
+													aria-label={`Unmark class code ${section.crn} as already enlisted`}
+													title="Unmark as enlisted"
 													onclick={() => ontoggleenrolled?.(section.crn)}
 												>
-													Enrolled
+													Enlisted
 												</button>
 											{:else}
 												<LockButton
@@ -420,7 +421,8 @@
 													type="button"
 													class="enroll-toggle"
 													aria-pressed="false"
-													aria-label={`Mark class code ${section.crn} as already enrolled`}
+													aria-label={`Mark class code ${section.crn} as already enlisted`}
+													title="Mark as enlisted"
 													onclick={() => ontoggleenrolled?.(section.crn)}
 												>
 													<Icon name="check" size={16} />
@@ -448,10 +450,10 @@
 
 {#if enrolledCrns.length > 0}
 	<section class="rail-section" aria-labelledby={`${uid}-enrolled-title`}>
-		<h2 id={`${uid}-enrolled-title`} class="sr-only">Already enrolled sections</h2>
+		<h2 id={`${uid}-enrolled-title`} class="sr-only">Already enlisted sections</h2>
 		<div class="locked-head">
 			<div class="head-text">
-				<p class="enrolled-title">{enrolledCrns.length} already enrolled</p>
+				<p class="enrolled-title">{enrolledCrns.length} already enlisted</p>
 				<p class="meta">Guaranteed in every schedule. Skipped by the chance estimate.</p>
 			</div>
 			<button type="button" class="btn btn-quiet clear-btn" onclick={() => onclearenrolled?.()}>
@@ -477,7 +479,8 @@
 					<button
 						type="button"
 						class="icon-btn unenroll-btn"
-						aria-label={`Unmark class code ${crn} as already enrolled`}
+						aria-label={`Unmark class code ${crn} as already enlisted`}
+						title="Unmark as enlisted"
 						onclick={() => ontoggleenrolled?.(crn)}
 					>
 						<Icon name="close" size={16} />

@@ -69,7 +69,8 @@ pnpm build    # production build
 - Already-enrolled markers are CRN-level, not course-level: other sections of the same course remain eligible.
 - An enrolled section counts as chance 1.00 (100%) and is excluded from the priority multiplier; `fitScore` and probability skip it exactly like the scheduler.
 - A schedule made only of enrolled sections scores 1.00 overall — no priority, early-class, or day-off penalty applies.
-- Generation is blocked while any enrolled CRN is missing from the loaded courses; the results surface lists the missing CRNs and asks the user to unenroll or refresh.
+- Generation is blocked while any enrolled CRN is missing from the loaded courses; the results surface lists the missing class codes and asks the user to unenlist or refresh.
+- UI wording: the data field is `enrolledCrns`, but the interface says **enlisted**; actions read **Mark as enlisted** / **Unmark as enlisted**.
 - UI preferences persist in localStorage: `earliestStartMin`, `minGapMinutes`, `daysOff`, `excludedInstructors`, `lockedCrns`, `enrolledCrns`, `includeZeroSlot`. Legacy `showZeroSlot` is migrated once and removed; `showExcluded` is gone.
 - Svelte 5 `$state` proxies cannot be sent to IndexedDB (structured clone fails). Deep-clone with `$state.snapshot()` before `db.courses.put()` / `bulkPut()`.
 - No page-local CSS beyond layout composition; visuals come from `layout.css` tokens and utilities.

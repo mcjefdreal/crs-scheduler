@@ -434,7 +434,7 @@
 				{#if sectionCodeOf(tooltip.block.section.code)}
 					<span class="popover-section">{sectionCodeOf(tooltip.block.section.code)}</span>
 				{/if}
-				<span class="popover-crn">CRN {tooltip.block.section.crn}</span>
+				<span class="popover-crn">Class Code {tooltip.block.section.crn}</span>
 			</div>
 			<dl class="popover-rows">
 				<dt>Instructor</dt>

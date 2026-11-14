@@ -140,7 +140,7 @@
 					Include sections with 0 slots. Use this for classes you are already enlisted in.
 				</p>
 				<p id={`${uid}-zero-slot-enrolled-help`} class="meta check-help">
-					Not needed for CRNs you mark as enrolled.
+					Not needed for classes you mark as enrolled.
 				</p>
 			</div>
 		</div>

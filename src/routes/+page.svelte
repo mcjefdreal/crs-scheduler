@@ -154,7 +154,7 @@
 	const enrolledSet = $derived(new Set(enrolledCrns));
 	const enrolledMissingDetail = $derived.by(() => {
 		if (enrolledMissing.length === 0) return '';
-		const list = enrolledMissing.map((crn) => `CRN ${crn}`).join(' and ');
+		const list = enrolledMissing.map((crn) => `Class Code ${crn}`).join(' and ');
 		return enrolledMissing.length === 1
 			? `${list} is marked enrolled but is not in your loaded courses. Unenroll it or refresh the course.`
 			: `${list} are marked enrolled but are not in your loaded courses. Unenroll them or refresh the courses.`;
@@ -345,13 +345,13 @@
 			? lockedCrns.filter((value) => value !== crn)
 			: [...lockedCrns, crn];
 		saveLocks();
-		announce(wasLocked ? `Unlocked CRN ${crn}.` : `Locked CRN ${crn}.`);
+		announce(wasLocked ? `Unlocked class code ${crn}.` : `Locked class code ${crn}.`);
 	}
 
 	function toggleEnrolled(crn: number): void {
 		const wasEnrolled = enrolledCrns.includes(crn);
 		takeSnapshot(
-			wasEnrolled ? `Unmarked CRN ${crn}.` : `Marked CRN ${crn} as already enrolled.`
+			wasEnrolled ? `Unmarked class code ${crn}.` : `Marked class code ${crn} as already enrolled.`
 		);
 		enrolledCrns = wasEnrolled
 			? enrolledCrns.filter((value) => value !== crn)
@@ -360,17 +360,17 @@
 		clearGenerated();
 		conflictNotice = '';
 		enrolledMissing = [];
-		announce(wasEnrolled ? `Unmarked CRN ${crn}.` : `Marked CRN ${crn} as already enrolled.`);
+		announce(wasEnrolled ? `Unmarked class code ${crn}.` : `Marked class code ${crn} as already enrolled.`);
 	}
 
 	function clearEnrolled(): void {
 		if (enrolledCrns.length === 0) return;
-		takeSnapshot(`Cleared ${plural(enrolledCrns.length, 'enrolled CRN')}.`);
+		takeSnapshot(`Cleared ${plural(enrolledCrns.length, 'enrolled class code')}.`);
 		enrolledCrns = [];
 		saveEnrolled();
 		clearGenerated();
 		conflictNotice = '';
-		announce('Cleared all enrolled CRNs.');
+		announce('Cleared all enrolled class codes.');
 	}
 
 	function clearGenerated(): void {
@@ -704,14 +704,14 @@
 		const firstEnrolled = enrolledCrns.includes(first);
 		const secondEnrolled = enrolledCrns.includes(second);
 		if (firstEnrolled && secondEnrolled) {
-			return `Already-enrolled CRN ${first} and CRN ${second} conflict. Unenroll one of them.`;
+			return `Already-enrolled class codes ${first} and ${second} conflict. Unenroll one of them.`;
 		}
 		if (firstEnrolled || secondEnrolled) {
 			const enrolled = firstEnrolled ? first : second;
 			const locked = firstEnrolled ? second : first;
-			return `Already-enrolled CRN ${enrolled} conflicts with CRN ${locked}. Unenroll ${enrolled} or unlock ${locked}.`;
+			return `Already-enrolled class code ${enrolled} conflicts with class code ${locked}. Unenroll ${enrolled} or unlock ${locked}.`;
 		}
-		return `CRN ${first} and CRN ${second} conflict. Unlock one of them to generate schedules.`;
+		return `Class Code ${first} and Class Code ${second} conflict. Unlock one of them to generate schedules.`;
 	}
 
 	async function handleGenerate(): Promise<void> {
@@ -746,8 +746,8 @@
 				const list = enrolledMissing.join(', ');
 				announce(
 					enrolledMissing.length === 1
-						? `Enrolled CRN ${list} is not in your loaded courses.`
-						: `Enrolled CRNs ${list} are not in your loaded courses.`
+						? `Enrolled class code ${list} is not in your loaded courses.`
+						: `Enrolled class codes ${list} are not in your loaded courses.`
 				);
 			} else {
 				enrolledMissing = [];
@@ -1045,7 +1045,7 @@
 													<div class="min-w-0">
 														<p class="mono text-xs font-semibold">
 															{entry.section.code}
-															<span class="text-ink-3">CRN {entry.section.crn}</span>
+															<span class="text-ink-3">Class Code {entry.section.crn}</span>
 														</p>
 														<p class="meta">
 															{entry.courseName} · {entry.section.instructor || 'TBA'}
@@ -1085,7 +1085,7 @@
 													<div class="min-w-0">
 														<p class="mono text-xs font-semibold">
 															{entry.section.code}
-															<span class="text-ink-3">CRN {entry.section.crn}</span>
+															<span class="text-ink-3">Class Code {entry.section.crn}</span>
 														</p>
 														<p class="meta">
 															{entry.courseName} · {entry.section.instructor || 'TBA'}
@@ -1129,7 +1129,7 @@
 						<div class="canvas-notice">
 							<Notice
 								kind="danger"
-								title="Enrolled CRNs not found"
+								title="Enrolled class codes not found"
 								detail={enrolledMissingDetail}
 								ondismiss={() => (enrolledMissing = [])}
 							/>

@@ -180,7 +180,7 @@
 		}
 		if (diagnosis.lockedConflictCrns) {
 			const [first, second] = diagnosis.lockedConflictCrns;
-			lines.push(`Locked CRN ${first} and CRN ${second} conflict. Unlock one to generate.`);
+			lines.push(`Locked class codes ${first} and ${second} conflict. Unlock one to generate.`);
 		}
 		if (diagnosis.courseConflict) {
 			const conflict = diagnosis.courseConflict;
@@ -460,7 +460,7 @@
 					<tr>
 						<th scope="col" class="course-cell">Course</th>
 						<th scope="col">Section</th>
-						<th scope="col" class="num">CRN</th>
+						<th scope="col" class="num">Class Code</th>
 						<th scope="col">Instructor</th>
 						<th scope="col">Time</th>
 						<th scope="col">Room</th>
@@ -500,7 +500,7 @@
 										<button
 											type="button"
 											class="btn btn-quiet row-action row-unenroll"
-											aria-label={`Unmark CRN ${section.crn} as already enrolled`}
+											aria-label={`Unmark class code ${section.crn} as already enrolled`}
 											onclick={() => onentoggleenrolled?.(section.crn)}
 										>
 											<Icon name="check" size={16} />
@@ -509,7 +509,7 @@
 									{:else}
 										<LockButton
 											locked={lockedCrns.includes(section.crn)}
-											label={`${lockedCrns.includes(section.crn) ? 'Unlock' : 'Lock'} CRN ${section.crn}`}
+											label={`${lockedCrns.includes(section.crn) ? 'Unlock' : 'Lock'} class code ${section.crn}`}
 											ontoggle={() => onlock(section.crn)}
 											size="sm"
 										/>
@@ -523,7 +523,7 @@
 										<button
 											type="button"
 											class="btn btn-quiet row-action row-enroll"
-											aria-label={`Mark CRN ${section.crn} as already enrolled`}
+											aria-label={`Mark class code ${section.crn} as already enrolled`}
 											onclick={() => onentoggleenrolled?.(section.crn)}
 										>
 											<Icon name="check" size={16} />
@@ -584,7 +584,7 @@
 					id={filterId}
 					class="input filter"
 					type="search"
-					placeholder="Course, CRN, or instructor"
+					placeholder="Course, class code, or instructor"
 					value={filter}
 					oninput={(event) => handleFilter(event.currentTarget.value)}
 				/>
@@ -871,7 +871,7 @@
 	}
 
 	.filter {
-		width: 220px;
+		width: 244px;
 	}
 
 	.sort {

@@ -345,7 +345,7 @@
 										class="input"
 										type="search"
 										autocomplete="off"
-										placeholder="Code, CRN, or instructor"
+										placeholder="Course, class code, or instructor"
 										bind:value={sectionSearch}
 									/>
 								</div>
@@ -385,7 +385,7 @@
 										<div class="section-main">
 											<div class="section-line">
 												<span class="section-code mono">{section.code}</span>
-												<span class="section-crn mono">CRN {section.crn}</span>
+												<span class="section-crn mono">Class Code {section.crn}</span>
 												{#if locked && !enrolled}
 													<span class="tag locked-tag">Locked</span>
 												{/if}
@@ -404,7 +404,7 @@
 													type="button"
 													class="tag enrolled-tag enrolled-toggle"
 													aria-pressed="true"
-													aria-label={`Unmark CRN ${section.crn} as already enrolled`}
+													aria-label={`Unmark class code ${section.crn} as already enrolled`}
 													onclick={() => ontoggleenrolled?.(section.crn)}
 												>
 													Enrolled
@@ -420,7 +420,7 @@
 													type="button"
 													class="enroll-toggle"
 													aria-pressed="false"
-													aria-label={`Mark CRN ${section.crn} as already enrolled`}
+													aria-label={`Mark class code ${section.crn} as already enrolled`}
 													onclick={() => ontoggleenrolled?.(section.crn)}
 												>
 													<Icon name="check" size={16} />
@@ -467,17 +467,17 @@
 						{#if entry}
 							<span class="locked-code mono">{entry.section.code}</span>
 							<span class="locked-meta">
-								{entry.course.name} · CRN <span class="mono">{crn}</span>
+								{entry.course.name} · Class Code <span class="mono">{crn}</span>
 							</span>
 						{:else}
-							<span class="locked-code mono">CRN {crn}</span>
+							<span class="locked-code mono">Class Code {crn}</span>
 							<span class="locked-meta">Not in any loaded course</span>
 						{/if}
 					</div>
 					<button
 						type="button"
 						class="icon-btn unenroll-btn"
-						aria-label={`Unmark CRN ${crn} as already enrolled`}
+						aria-label={`Unmark class code ${crn} as already enrolled`}
 						onclick={() => ontoggleenrolled?.(crn)}
 					>
 						<Icon name="check" size={16} />
@@ -515,16 +515,16 @@
 							{#if entry}
 								<span class="locked-code mono">{entry.section.code}</span>
 								<span class="locked-meta">
-									{entry.course.name} · CRN <span class="mono">{crn}</span>
+									{entry.course.name} · Class Code <span class="mono">{crn}</span>
 								</span>
 							{:else}
-								<span class="locked-code mono">CRN {crn}</span>
+								<span class="locked-code mono">Class Code {crn}</span>
 								<span class="locked-meta">Not in any loaded course</span>
 							{/if}
 						</div>
 						<LockButton
 							locked
-							label={`Unlock CRN ${crn}`}
+							label={`Unlock class code ${crn}`}
 							ontoggle={() => ontogglelock(crn)}
 							size="sm"
 						/>
@@ -904,7 +904,13 @@
 		min-width: 0;
 	}
 
+	.section-line:not(.section-sub) {
+		flex-wrap: wrap;
+		row-gap: 0;
+	}
+
 	.section-code {
+		flex: 0 0 auto;
 		overflow: hidden;
 		font-size: var(--text-xs);
 		line-height: var(--text-xs--line-height);

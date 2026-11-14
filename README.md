@@ -35,8 +35,8 @@ Use the **P1↑–P5↓** dropdown on each course to rank importance. Higher-pri
 - **Excluded instructors** — filter out sections by instructor name
 - **Min gap between classes** — minimum minutes between consecutive classes
 - **Refresh All** — re-fetch all courses for updated section data
-- **Lock CRN** — pin a specific section to force it into all results
-- **Already enrolled** — mark a CRN you are already in; it stays in every schedule and counts as 1.00 (100%) in the chance estimate.
+- **Lock class code** — pin a specific section to force it into all results
+- **Already enrolled** — mark a class code you are already in; it stays in every schedule and counts as 1.00 (100%) in the chance estimate.
 
 ### Manage exclusions
 

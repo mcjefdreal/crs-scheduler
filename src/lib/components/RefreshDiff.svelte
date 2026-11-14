@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Dialog from './Dialog.svelte';
+
 	interface SectionInfo {
 		crn: number;
 		code: string;
@@ -16,163 +18,236 @@
 		added: SectionInfo[];
 		removed: SectionInfo[];
 		changed: ChangedSection[];
+		enrolledCrns?: number[];
 		onclose: () => void;
 	}
 
-	let { added, removed, changed, onclose }: Props = $props();
+	let { added, removed, changed, enrolledCrns = [], onclose }: Props = $props();
+
+	const uid = $props.id();
+
+	const enrolledSet = $derived(new Set(enrolledCrns));
+
+	const total = $derived(added.length + removed.length + changed.length);
+
+	const summary = $derived.by(() => {
+		const parts: string[] = [];
+		if (added.length > 0) parts.push(`${added.length} added`);
+		if (removed.length > 0) parts.push(`${removed.length} removed`);
+		if (changed.length > 0) parts.push(`${changed.length} changed`);
+		return parts.join(' · ');
+	});
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-<div
-	class="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
-	onclick={onclose}
-	tabindex="-1"
-	onkeydown={(e) => {
-		if (e.key === 'Escape') onclose();
-	}}
-	role="dialog"
-	aria-modal="true"
-	aria-labelledby="diff-title"
->
-	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-	<div
-		class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-md border border-border bg-surface"
-		onclick={(e) => e.stopPropagation()}
-	>
-		<div class="flex items-center justify-between border-b border-border px-6 py-4">
-			<h2 id="diff-title" class="text-lg font-semibold text-ink">Refresh Results</h2>
-			<button
-				onclick={onclose}
-				class="rounded-md p-2 text-ink-muted hover:bg-maroon-subtle hover:text-maroon focus:ring-2 focus:ring-maroon focus:outline-none"
-				aria-label="Close diff view"
-			>
-				<svg
-					class="h-5 w-5"
-					aria-hidden="true"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					viewBox="0 0 24 24"
-				>
-					<path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-				</svg>
-			</button>
-		</div>
+{#snippet entryRow(item: SectionInfo, glyph: string, stateLabel: string)}
+	<li class="row">
+		<span class="glyph" aria-hidden="true">{glyph}</span>
+		<span class="entry">
+			<span class="entry-head">
+				<span class="code">{item.code}</span>
+				<span class="crn">CRN {item.crn}</span>
+				{#if enrolledSet.has(item.crn)}
+					<span class="tag enrolled-tag">Enrolled</span>
+				{/if}
+			</span>
+			<span class="course">{item.courseName}</span>
+		</span>
+		<span class="state">{stateLabel}</span>
+	</li>
+{/snippet}
 
-		<div class="overflow-y-auto p-6">
-			{#if removed.length > 0}
-				<section class="mb-6">
-					<h3 class="mb-3 text-xs font-semibold tracking-wide text-danger uppercase">
-						Removed Sections
+<Dialog open title="Refresh results" size="lg" {onclose}>
+	<div class="diff">
+		{#if total === 0}
+			<p class="empty">No changes</p>
+		{:else}
+			<p class="summary">{summary}</p>
+
+			{#if added.length > 0}
+				<section class="group" aria-labelledby={`${uid}-added`}>
+					<h3 class="group-heading" id={`${uid}-added`}>
+						Added <span class="group-count">{added.length}</span>
 					</h3>
-					<ul class="space-y-2">
-						{#each removed as item (item.crn)}
-							<li
-								class="flex items-center gap-3 rounded-sm border border-danger-border bg-danger-bg px-3 py-2 text-sm"
-							>
-								<svg
-									class="h-4 w-4 shrink-0 text-danger"
-									aria-hidden="true"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="2"
-									viewBox="0 0 24 24"
-								>
-									<path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-								</svg>
-								<div>
-									<p class="font-mono font-medium text-danger">{item.code}</p>
-									<p class="text-xs text-ink-muted">{item.courseName}</p>
-								</div>
-							</li>
+					<ul class="rows">
+						{#each added as item (item.crn)}
+							{@render entryRow(item, '+', 'Added')}
 						{/each}
 					</ul>
 				</section>
 			{/if}
 
-			{#if added.length > 0}
-				<section class="mb-6">
-					<h3 class="mb-3 text-xs font-semibold tracking-wide text-success uppercase">
-						Added Sections
+			{#if removed.length > 0}
+				<section class="group" aria-labelledby={`${uid}-removed`}>
+					<h3 class="group-heading" id={`${uid}-removed`}>
+						Removed <span class="group-count">{removed.length}</span>
 					</h3>
-					<ul class="space-y-2">
-						{#each added as item (item.crn)}
-							<li
-								class="flex items-center gap-3 rounded-sm border border-success-border bg-success-bg px-3 py-2 text-sm"
-							>
-								<svg
-									class="h-4 w-4 shrink-0 text-success"
-									aria-hidden="true"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="2"
-									viewBox="0 0 24 24"
-								>
-									<path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
-								</svg>
-								<div>
-									<p class="font-mono font-medium text-success">{item.code}</p>
-									<p class="text-xs text-ink-muted">{item.courseName}</p>
-								</div>
-							</li>
+					<ul class="rows">
+						{#each removed as item (item.crn)}
+							{@render entryRow(item, '−', 'Removed')}
 						{/each}
 					</ul>
 				</section>
 			{/if}
 
 			{#if changed.length > 0}
-				<section class="mb-6">
-					<h3 class="mb-3 text-xs font-semibold tracking-wide text-excluded uppercase">
-						Changed Sections
+				<section class="group" aria-labelledby={`${uid}-changed`}>
+					<h3 class="group-heading" id={`${uid}-changed`}>
+						Changed <span class="group-count">{changed.length}</span>
 					</h3>
-					<ul class="space-y-2">
+					<ul class="rows">
 						{#each changed as item (item.crn)}
-							<li class="rounded-sm border border-excluded-border bg-excluded-bg px-3 py-2 text-sm">
-								<div class="flex items-center gap-2">
-									<svg
-										class="h-4 w-4 shrink-0 text-excluded"
-										aria-hidden="true"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="2"
-										viewBox="0 0 24 24"
-									>
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-										/>
-									</svg>
-									<div>
-										<p class="font-mono font-medium text-excluded">{item.code}</p>
-										<p class="text-xs text-ink-muted">{item.courseName}</p>
-									</div>
-								</div>
-								<div class="mt-1.5 flex items-center gap-2 text-xs">
-									<span
-										class="rounded-sm bg-surface px-2 py-0.5 font-mono text-[11px] font-medium text-ink"
-									>
-										Slots: {item.oldSlotsLeft}/{item.oldCapacity} → {item.slotsLeft}/{item.capacity}
+							<li class="row">
+								<span class="glyph" aria-hidden="true"></span>
+								<span class="entry">
+									<span class="entry-head">
+										<span class="code">{item.code}</span>
+										<span class="crn">CRN {item.crn}</span>
+										{#if enrolledSet.has(item.crn)}
+											<span class="tag enrolled-tag">Enrolled</span>
+										{/if}
 									</span>
-								</div>
+									<span class="course">{item.courseName}</span>
+								</span>
+								<span class="state slots"
+									>{item.oldSlotsLeft}/{item.oldCapacity} → {item.slotsLeft}/{item.capacity}</span
+								>
 							</li>
 						{/each}
 					</ul>
 				</section>
 			{/if}
-
-			{#if removed.length === 0 && added.length === 0 && changed.length === 0}
-				<p class="py-6 text-center text-sm text-ink-muted">No changes detected.</p>
-			{/if}
-		</div>
-
-		<div class="border-t border-border px-6 py-4">
-			<button
-				onclick={onclose}
-				class="w-full rounded-md bg-maroon px-4 py-2.5 text-sm font-semibold text-surface transition hover:bg-maroon-hover focus:ring-2 focus:ring-maroon focus:ring-offset-2 focus:outline-none"
-			>
-				Done
-			</button>
-		</div>
+		{/if}
 	</div>
-</div>
+
+	{#snippet footer()}
+		<button type="button" class="btn btn-secondary" onclick={onclose}>Close</button>
+	{/snippet}
+</Dialog>
+
+<style>
+	.diff {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+
+	.summary {
+		margin: 0;
+		font-size: var(--text-xs);
+		line-height: var(--text-xs--line-height);
+		font-weight: 500;
+		color: var(--color-ink-3);
+	}
+
+	.empty {
+		margin: 0;
+		padding: 8px 0;
+		color: var(--color-ink-3);
+		font-size: var(--text-sm);
+		line-height: var(--text-sm--line-height);
+	}
+
+	.group {
+		min-width: 0;
+	}
+
+	.group-heading {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		margin: 0;
+		padding: 0 0 8px;
+		border-bottom: 1px solid var(--color-rule-strong);
+		font-size: var(--text-sm);
+		line-height: var(--text-sm--line-height);
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.group-count {
+		font-size: var(--text-xs);
+		line-height: var(--text-xs--line-height);
+		font-weight: 500;
+		color: var(--color-ink-3);
+	}
+
+	.rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: 24px minmax(0, 1fr) auto;
+		gap: 12px;
+		align-items: baseline;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--color-rule);
+	}
+
+	.glyph {
+		font-size: var(--text-sm);
+		line-height: var(--text-sm--line-height);
+		font-weight: 600;
+		color: var(--color-ink-3);
+		text-align: center;
+	}
+
+	.entry {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.entry-head {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		min-width: 0;
+	}
+
+	.code {
+		font-size: var(--text-sm);
+		line-height: var(--text-sm--line-height);
+		font-weight: 600;
+		color: var(--color-ink);
+	}
+
+	.crn {
+		font-size: var(--text-2xs);
+		line-height: var(--text-2xs--line-height);
+		color: var(--color-ink-3);
+		white-space: nowrap;
+	}
+
+	.enrolled-tag {
+		height: 18px;
+		padding: 0 4px;
+		border-color: currentColor;
+		color: var(--color-ok);
+		font-size: var(--text-2xs);
+		line-height: 1;
+		font-weight: 500;
+	}
+
+	.course {
+		font-size: var(--text-sm);
+		line-height: var(--text-sm--line-height);
+		color: var(--color-ink-2);
+	}
+
+	.state {
+		font-size: var(--text-xs);
+		line-height: var(--text-xs--line-height);
+		color: var(--color-ink-3);
+		white-space: nowrap;
+	}
+
+	.slots {
+		font-size: var(--text-xs);
+		line-height: var(--text-xs--line-height);
+		color: var(--color-ink-2);
+	}
+</style>

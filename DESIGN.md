@@ -4,40 +4,71 @@ description: Schedule generator for UPD CRS — fetches class schedules, finds n
 colors:
   maroon: '#7B1113'
   maroon-hover: '#680E11'
-  maroon-subtle: '#F1E5E5'
-  paper: '#F5F6F7'
+  maroon-tint: '#F1E5E5'
+  canvas: '#F3F4F5'
   surface: '#FFFFFF'
-  ink: '#1C1A1A'
-  ink-muted: '#5C5858'
-  border: '#D9DBDD'
-  border-hover: '#BFC1C3'
+  surface-2: '#FAFAFA'
+  ink: '#191818'
+  ink-2: '#4B4A4A'
+  ink-3: '#6E6B6B'
+  rule: '#E3E5E7'
+  rule-strong: '#C9CDD1'
+  control-border: '#8A8D90'
+  ok: '#1F6B45'
+  warn: '#8A5A00'
+  danger: '#A32626'
+  info: '#2B5566'
+  danger-wash: '#F7EDED'
+  focus: '#191818'
 typography:
   display:
-    fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
+    fontFamily: 'Overpass Variable, Overpass, system-ui, -apple-system, Segoe UI, sans-serif'
     fontSize: '1.25rem'
     fontWeight: 600
-    lineHeight: 1.3
+    lineHeight: '1.75rem'
+    letterSpacing: '-0.011em'
+  title:
+    fontFamily: 'Overpass Variable, Overpass, system-ui, -apple-system, Segoe UI, sans-serif'
+    fontSize: '1.0625rem'
+    fontWeight: 600
+    lineHeight: '1.5rem'
+    letterSpacing: '-0.006em'
   body:
-    fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
+    fontFamily: 'Overpass Variable, Overpass, system-ui, -apple-system, Segoe UI, sans-serif'
     fontSize: '0.875rem'
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: '1.25rem'
   label:
-    fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
+    fontFamily: 'Overpass Variable, Overpass, system-ui, -apple-system, Segoe UI, sans-serif'
     fontSize: '0.75rem'
-    fontWeight: 600
-    letterSpacing: '0.02em'
-    textTransform: 'uppercase'
-  mono:
-    fontFamily: "'JetBrains Mono', 'Fira Code', monospace"
-    fontSize: '0.8125rem'
     fontWeight: 500
-    lineHeight: 1.4
+    lineHeight: '1rem'
+    letterSpacing: '0'
+    textTransform: 'none'
+  meta:
+    fontFamily: 'Overpass Variable, Overpass, system-ui, -apple-system, Segoe UI, sans-serif'
+    fontSize: '0.75rem'
+    fontWeight: 400
+    lineHeight: '1rem'
+    letterSpacing: '0'
+  mono:
+    fontFamily: "'Overpass Mono', ui-monospace, 'SFMono-Regular', monospace"
+    fontSize: '0.75rem'
+    fontWeight: 500
+    lineHeight: '1rem'
+    fontVariantNumeric: 'tabular-nums'
+  dayHeader:
+    fontFamily: 'Overpass Variable, Overpass, system-ui, -apple-system, Segoe UI, sans-serif'
+    fontSize: '0.6875rem'
+    fontWeight: 500
+    lineHeight: '0.875rem'
+    letterSpacing: '0.04em'
+    textTransform: 'uppercase'
 rounded:
-  sm: '6px'
-  md: '8px'
-  lg: '12px'
-  full: '9999px'
+  xs: '2px'
+  sm: '3px'
+  md: '4px'
+  lg: '6px'
 spacing:
   xs: '4px'
   sm: '8px'
@@ -49,38 +80,60 @@ components:
   button-primary:
     backgroundColor: '{colors.maroon}'
     textColor: '{colors.surface}'
-    rounded: '{rounded.lg}'
-    padding: '8px 20px'
-    typography: '{typography.label}'
+    rounded: '{rounded.sm}'
+    height: '36px'
+    padding: '0 16px'
+    typography: '{typography.body}'
   button-primary-hover:
     backgroundColor: '{colors.maroon-hover}'
-  button-ghost:
+  button-primary-active:
+    backgroundColor: '#5A0C0F'
+  button-primary-disabled:
+    backgroundColor: '#E7E5E5'
+    textColor: '#8A8686'
+  button-secondary:
     backgroundColor: 'transparent'
-    textColor: '{colors.ink-muted}'
-    rounded: '{rounded.md}'
-    padding: '6px 12px'
-    typography: '{typography.label}'
-  button-ghost-hover:
-    backgroundColor: '{colors.maroon-subtle}'
-    textColor: '{colors.maroon}'
-  card:
-    backgroundColor: '{colors.surface}'
-    rounded: '{rounded.md}'
-    padding: '{spacing.lg}'
+    textColor: '{colors.ink}'
+    border: '1px solid {colors.control-border}'
+    rounded: '{rounded.sm}'
+    height: '36px'
+    padding: '0 16px'
+    typography: '{typography.body}'
+  button-quiet:
+    backgroundColor: 'transparent'
+    textColor: '{colors.ink-2}'
+    rounded: '{rounded.sm}'
+    padding: '0 8px'
   input:
     backgroundColor: '{colors.surface}'
     textColor: '{colors.ink}'
+    border: '1px solid {colors.control-border}'
     rounded: '{rounded.sm}'
-    padding: '8px 12px'
-  chip:
-    backgroundColor: '{colors.maroon-subtle}'
-    textColor: '{colors.maroon}'
-    rounded: '{rounded.full}'
-    padding: '2px 10px'
+    height: '36px'
+    padding: '0 10px'
+  tag:
+    backgroundColor: 'transparent'
+    textColor: 'currentColor'
+    border: '1px solid currentColor'
+    rounded: '{rounded.xs}'
+    height: '20px'
+    padding: '0 6px'
     typography: '{typography.label}'
-  chip-selected:
-    backgroundColor: '{colors.maroon}'
-    textColor: '{colors.surface}'
+  notice:
+    backgroundColor: '{colors.surface}'
+    borderTop: '2px solid {colors.info}'
+    borderBottom: '1px solid {colors.rule}'
+    padding: '12px 16px'
+  dialog:
+    backgroundColor: '{colors.surface}'
+    border: '1px solid {colors.rule}'
+    rounded: '{rounded.lg}'
+    shadow: '0 24px 64px -16px rgb(25 24 24 / 0.24)'
+  popover:
+    backgroundColor: '{colors.surface}'
+    border: '1px solid {colors.rule}'
+    rounded: '{rounded.md}'
+    shadow: '0 4px 16px rgb(25 24 24 / 0.1)'
 ---
 
 # Design System: CRS Scheduler
@@ -99,134 +152,172 @@ The system explicitly rejects SaaS marketing clichés: no gradient text, no glas
 
 - Data-first hierarchy: schedule grids dominate; controls and chrome recede
 - Restrained color: one accent (UPD maroon), used at ≤10% of any screen
-- System-native type: Inter for UI, JetBrains Mono for precision data (CRNs, times, course codes)
-- Flat at rest, subtle shadow on hover — depth as state response, not decoration
-- Lightweight and breathable: generous padding, light borders, rounded corners. Cards feel like paper slips, not heavy containers.
+- Signage-lineage type: Overpass for all UI and numerals, Overpass Mono for identifiers (CRNs, course codes, section codes)
+- Flat at rest and on hover — depth is reserved for dialogs and popovers
+- Lightweight and breathable: generous whitespace, hairlines, and tonal layering instead of cards
 
 ## 2. Colors
 
-The palette is cool-neutral with one committed accent: deep UPD maroon. The neutrals tilt faintly cool (away from warm-cream AI defaults) to contrast with the warm maroon. The accent is used sparingly — primary buttons, selected states, priority indicators — never as a background wash.
+The palette is cool-neutral with one committed accent: deep UPD maroon. The neutrals tilt faintly cool — a 240° family with no cream — so the white timetable reads as the object on the page. The accent is used sparingly: primary actions, checked/selected controls, rank markers. Never as a data color, never as a panel wash.
 
 ### Primary
 
-- **Maroon** (`#7B1113`, canonical `oklch(36% 0.11 18)`): Primary buttons, selected chips, active nav states, priority badges. The only saturated color on the page. Its rarity is the point.
-- **Maroon Subtle** (`#F1E5E5`, canonical `oklch(94% 0.015 18)`): Selected row backgrounds, ghost button hover, hover states on interactive rows. A near-white that carries the maroon hue just enough to feel connected.
+- **Maroon** (`#7B1113`, canonical `oklch(36% 0.11 18)`): Primary action fill, checked/selected control, rank marker, 1px selected rule. The only saturated color on the page. Its rarity is the point.
+- **Maroon Hover** (`#680E11`): Hover fill for the primary action. Active is `#5A0C0F`.
+- **Maroon Tint** (`#F1E5E5`, canonical `oklch(94% 0.015 18)`): Selected-control wash only — locked section row, selected day toggle, chosen priority. Never a panel or section background.
 
 ### Neutral
 
-- **Paper** (`#F5F6F7`, canonical `oklch(97% 0.002 240)`): Page background. Cool off-white — not cream, not sand, not warm-neutral. Chroma is nearly zero with a 240° cool tilt to contrast maroon's warmth.
-- **Surface** (`#FFFFFF`): Cards, inputs, dropdowns, modals. Pure white provides maximum contrast for schedule data.
-- **Ink** (`#1C1A1A`, canonical `oklch(18% 0.003 20)`): Body text, headings, primary labels. Near-black with a whisper of maroon warmth so it doesn't feel sterile.
-- **Ink Muted** (`#5C5858`, canonical `oklch(45% 0.003 20)`): Secondary text, placeholders, captions, disabled states. Warm gray, not cool — tinted toward maroon, not away.
-- **Border** (`#D9DBDD`, canonical `oklch(88% 0.002 240)`): Card borders, input strokes, dividers. Present but barely — enough to define edges, not enough to feel boxed-in.
-- **Border Hover** (`#BFC1C3`, canonical `oklch(78% 0.002 240)`): Hovered borders on inputs and interactive cards. Slightly darker to signal interactivity.
+- **Canvas** (`#F3F4F5`, canonical `oklch(96% 0.002 240)`): Page background, header, control rail, toolbars. Cool off-white — not cream, not sand. Darker than the old paper so the white timetable has an object to sit on.
+- **Surface** (`#FFFFFF`): The timetable canvas, inputs, dialogs, popovers. The only large white object on screen.
+- **Surface 2** (`#FAFAFA`): Expanded course body and quiet wells inside the rail. One step off white, never a card fill.
+- **Ink** (`#191818`, canonical `oklch(18% 0.003 20)`): Body text, headings, primary labels. ~15.8:1 on canvas — print-like, not sterile.
+- **Ink 2** (`#4B4A4A`, ~8.0:1 on canvas): Secondary prose, explanations, helper text.
+- **Ink 3** (`#6E6B6B`, ~4.8:1 on canvas): Metadata, labels, placeholders, disabled text. Passes for 12px.
+- **Rule** (`#E3E5E7`): Hairlines between sections, rows, and table cells. A rule, not a box outline.
+- **Rule Strong** (`#C9CDD1`): Decorative and hover separators only. Never a control boundary.
+- **Control Border** (`#8A8D90`, 3.34:1 on white, 3.03:1 on canvas): Control boundaries — inputs, selects, checkboxes, secondary buttons. Meets the 3:1 non-text contrast floor.
+
+### Status
+
+Status text always sits on white or canvas, never on a status wash.
+
+- **Ok** (`#1F6B45`, 6.4:1 on white): Success confirmations, added rows.
+- **Warn** (`#8A5A00`, 5.9:1 on white): Restricted sections, soft-constraint notes, differences.
+- **Danger** (`#A32626`, 7.3:1 on white): Errors, destructive actions, locked conflicts. Distinguishable from maroon.
+- **Info** (`#2B5566`, 8.1:1 on white): Neutral notices and progress.
+- **Danger Wash** (`#F7EDED`): Hover fill for danger-quiet actions only.
+
+### States and Timetable
+
+- **Row Hover** (`#F5F5F4`) and **Row Selected** (`#EDEDEC`): List and table row states. Selection also carries an 8×8 maroon marker and `aria-current`; color is never the only signal.
+- **Focus** (`#191818`): 2px outline, 2px offset. Ink, not maroon — maroon is spent on actions.
+- **Grid Line** (`#E3E5E7`) and **Grid Half** (`#EEF0F1`): Timetable hour and half-hour rules.
+- **Block 1–6** (`bg` / `rule` / `ink` pairs in `layout.css`): Six cool data palettes for meeting blocks. No hue in the 15–45° range, no maroon family, no warm pastels.
 
 ### Named Rules
 
-**The Ten Percent Rule.** The maroon accent occupies ≤10% of any visible surface. Never a full-width maroon banner, never a maroon background section. Its power comes from restraint — a single primary button, a selected chip, a priority dot. If maroon is the dominant color on screen, you've used too much.
+**The Ten Percent Rule.** The maroon accent occupies ≤10% of any visible surface. Never a full-width maroon banner, never a maroon background section. Its power comes from restraint — a single primary button, a checked control, a rank marker. If maroon is the dominant color on screen, you've used too much.
 
-**The No-Cream Rule.** The page background is cool off-white (`#F5F6F7`), not warm. No `bg-yellow-50`, `bg-warm-gray`, `bg-stone-50`, `bg-amber-50`, or any tint in the 40–100° hue range. Warmth comes from the maroon accent and imagery, not from the body background.
+**The No-Cream Rule.** The page background is cool off-white (`#F3F4F5`), not warm. No `bg-yellow-50`, `bg-warm-gray`, `bg-stone-50`, `bg-amber-50`, or any tint in the 40–100° hue range. Warmth comes from the maroon accent, not from the body background.
+
+**The 3:1 Boundary Rule.** Any control a pointer or keyboard can operate is bounded by `control-border` (`#8A8D90`), not by a hairline. `rule` and `rule-strong` are for separation and hover decoration; using them on inputs, selects, checkboxes, or secondary buttons leaves the control below the non-text contrast floor.
 
 ## 3. Typography
 
-**Display/UI Font:** Inter (with system-ui, -apple-system fallback)
-**Mono Font:** JetBrains Mono (with Fira Code, monospace fallback)
+**Display/UI Font:** Overpass Variable (with Overpass, system-ui, -apple-system, Segoe UI fallback)
+**Mono Font:** Overpass Mono (with ui-monospace, SFMono-Regular fallback)
 
-**Character:** Inter provides clean, neutral UI text optimized for screen reading at small sizes. Its tabular figures keep numbers aligned in schedule grids. JetBrains Mono brings precision to CRNs (5-digit codes), schedule times (`10-11:30AM`), and course codes — monospace where alignment and scanability matter. The pairing is pragmatic, not expressive: readable at a glance, invisible when it works.
+Both faces are self-hosted through Fontsource: `@fontsource-variable/overpass` (wght 100–900 only) and `@fontsource/overpass-mono` (latin 400/500/600). No CDN request, no `cv11`/`ss01`/`ss03` feature settings, no italics.
+
+**Character:** Overpass is a signage grotesque drawn for transit wayfinding: open counters, sturdy 400/500/600 weights, and true tabular figures (`tnum`) that keep columns of numbers aligned. It carries the generated schedule — codes, times, slots, ranks, counts, and prose — without a second voice. Overpass Mono is a true monospace with a **dotted** zero, used only in the control rail for identifiers: 5-digit CRNs, course codes, and section codes stay character-aligned and `0` never reads as `O`. Mono is a management-surface signal, not a schedule signal.
 
 ### Hierarchy
 
-- **Display** (Semibold 600, `1.25rem`/20px, 1.3): Course names in the sidebar, schedule section headers. Large enough to scan, small enough to fit in narrow columns.
-- **Body** (Regular 400, `0.875rem`/14px, 1.5): Most UI text — section details, instructor names, schedule metadata. Max line length 65ch on prose; shorter in data-dense areas.
-- **Label** (Semibold 600, `0.75rem`/12px, 0.02em letter-spacing, uppercase): Section headers in cards ("MEETINGS", "RESTRICTIONS"), column labels, priority badges, button text. Uppercase with tracked spacing for hierarchy without size.
-- **Mono** (Medium 500, `0.8125rem`/13px, 1.4): CRNs, schedule times, course codes, slot counts. Used inline within body text and standalone in data displays. Tabular lining figures for grid alignment.
+- **Display** (Semibold 600, `1.25rem`/20px, line 1.75rem, tracking -0.011em): Page and results titles.
+- **Title** (Semibold 600, `1.0625rem`/17px, line 1.5rem, tracking -0.006em): Rail section titles, preview headers, dialog titles.
+- **Body** (Regular 400, `0.875rem`/14px, line 1.25rem): Most UI text — section details, instructor names, controls. Max line length 65ch on prose; shorter in data-dense areas.
+- **Dialog prose** (Regular 400, `0.9375rem`/15px, line 1.375rem): Long-form copy in dialogs and empty states only.
+- **Label** (Medium 500, `0.75rem`/12px, line 1rem, tracking normal, **sentence case**): Field labels, section labels, column headers. Labels are structural; they never shout.
+- **Meta** (Regular 400, `0.75rem`/12px, line 1rem): Secondary metadata, counts, helper text. Always `ink-3`.
+- **Mono** (Medium 500, `0.75rem`/12px, line 1rem, tabular-nums): Control-rail identifiers only — CRNs, course codes, section codes.
+- **Day header** (Medium 500, `0.6875rem`/11px, line 0.875rem, tracking 0.04em, uppercase): `MON`…`SAT` only. The only uppercase in the system.
+- **Rank** (Medium 500, `1.5rem`/24px, line 1.75rem): The focused schedule’s `#1` marker, in tabular Overpass.
 
 ### Named Rules
 
-**The Mono Precision Rule.** Any data that benefits from character-level alignment — CRNs, time ranges, course codes, numerical slot counts — must use JetBrains Mono. Never set CRNs in Inter. The mono voice is the signal of precision; mixing it with proportional text creates visual noise.
+**The Mono Identity Rule.** Mono is a control-surface identifier signal, not a data signal. In the control rail, CRNs, course codes, and section codes — including combined strings like `CS 133 WFX` — use Overpass Mono. The generated schedule, agenda, sections table, print output, and compare/diff views use Overpass throughout: codes at 600, CRNs at 500, everything else at 400, all tabular. Never set a clock time, slot count, rank, or percentage in mono. Mono appears only where the user is managing identifiers, never where they are reading a schedule.
 
-**The No-Kicker Rule.** Section headers use the Label style (uppercase, tracked, semibold) but never as a tiny eyebrow (`text-[10px] tracking-[0.15em]`) floating above body text. Labels are structural, not decorative. One per section, never stacked.
+**The No-Kicker Rule.** Section headers use the Label or Title style but never as a tiny uppercase eyebrow floating above body text. No uppercase beyond day-column headers; labels are structural, not decorative. One per section, never stacked.
 
 ## 4. Elevation
 
-Subtle shadows only, and only as a response to interaction. The system is flat at rest — cards, inputs, and surfaces are separated by color (Paper vs Surface) and light borders, not by shadows. On hover or focus, a `shadow-sm` (0 1px 2px rgba(0,0,0,0.06)) lifts the element just enough to signal interactivity without heaviness.
+There is no shadow at rest and none on hover. Depth is not a state response — it is reserved for the two surfaces that genuinely float above the page: dialogs and popovers. Everything else is separated by tone (Canvas → Surface) and 1px rules. Hover is a background or rule shift, never a lift.
 
 ### Shadow Vocabulary
 
-- **Rest** (`box-shadow: none`): Default state. No shadow on any surface.
-- **Hover** (`box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06)`): Cards, buttons, interactive rows on hover. Light, diffuse — a suggestion of depth, not a dramatic lift.
-- **Focus** (`box-shadow: 0 0 0 2px #7B1113`): Focus ring on inputs and buttons. Maroon ring, 2px, offset 0. Never the browser default blue.
+- **Rest** (`box-shadow: none`): Every in-page surface — rails, sections, rows, timetables, buttons, inputs.
+- **Dialog** (`0 24px 64px -16px rgb(25 24 24 / 0.24)`): Native `<dialog>` only, paired with a `rgb(25 24 24 / 0.36)` backdrop. No blur.
+- **Popover** (`0 4px 16px rgb(25 24 24 / 0.1)`): Timetable block popovers and menus only.
+- **Focus** (`outline: 2px solid #191818; outline-offset: 2px`): Focus is an outline, not a shadow. Ink, 2px, offset 2. Never the browser default blue, never maroon.
 
 ### Named Rules
 
-**The Flat-By-Default Rule.** Surfaces are flat at rest. Shadows appear only as a response to state (hover, focus, active). If a static card has a shadow, something is wrong — it should be a border or a background shift instead.
+**The Flat-By-Default Rule.** Surfaces are flat at rest and stay flat on hover. A shadow appears only on a dialog or a popover. If an in-page card, row, or button has a shadow, something is wrong — it should be a rule or a background shift instead.
 
 ## 5. Components
 
 ### Buttons
 
-- **Shape:** Rounded-lg (`12px`), height 36px (primary) or 32px (ghost).
-- **Primary:** Maroon background (`#7B1113`), white text, semibold uppercase label (`0.75rem`, tracked). Padding 8px 20px. Hover darkens to `#680E11` with a subtle lift shadow. Focus ring: 2px maroon.
-- **Ghost:** Transparent background, ink-muted text. Hover gets maroon-subtle background and maroon text. Used for secondary actions (Include, Exclude, Remove) and toolbar icons.
-- **Disabled:** 50% opacity. No hover effects.
+- **Shape:** Radius 3 (`--radius-sm`), height 36px desktop / 44px under 1024px. Sentence-case 14/20 500; no uppercase, no tracking.
+- **Primary:** Maroon fill (`#7B1113`), white text, padding 0 16px. Hover `#680E11`; active `#5A0C0F`. Disabled is explicit: `#E7E5E5` fill with `#8A8686` text, never opacity.
+- **Secondary:** Transparent, 1px `control-border` (`#8A8D90`), ink text, padding 0 16px. Hover gets `row-hover` fill and an `ink-3` border; active `#E8E9EA`.
+- **Quiet:** No border, `ink-2` text, padding 0 8px. Hover gets `row-hover` fill and ink text. Used for “How it works”, “Show details”, “Clear”.
+- **Danger quiet:** Same geometry, danger text (`#A32626`). Hover gets `danger-wash`. Used for “Remove”, “Exclude”.
+- **Focus:** 2px ink outline, offset 2. No shadow, no maroon ring.
 
-### Cards
+### Surfaces
 
-- **Shape:** Rounded-md (`8px`), white surface, 1px border (`#D9DBDD`).
-- **Padding:** 16px internal. Title in Display style, metadata in Body, section labels in Label style.
-- **Hover:** Border shifts to `#BFC1C3`, subtle shadow lifts the card. Cursor becomes pointer if the card is interactive.
-- **Selected:** Maroon left accent (3px border-left on the card — exception to the side-stripe ban, because this communicates state, not decoration). Maroon-subtle background tint.
+- **No cards as layout.** Rail sections are separated by a 1px `rule` and 24px vertical padding, 32px between sections. No bordered, rounded, shadowed boxes around content.
+- **Canvas vs surface:** The page is `canvas` (`#F3F4F5`); the timetable is the only white object. Inputs, dialogs, and popovers are `surface`; expanded course bodies are `surface-2`.
+- **Selected row:** `row-selected` background plus an 8×8 maroon square before the rank and `aria-current`. A 1px maroon rule is the maximum accent; no side stripes.
+- **Hover:** Background shift or rule shift only. No lift, no shadow.
+- **Dialogs:** The only floating, bordered surfaces: radius 6, 1px `rule`, `--shadow-dialog`, backdrop `rgb(25 24 24 / .36)`.
 
 ### Inputs
 
-- **Shape:** Rounded-sm (`6px`), white surface, 1px border (`#D9DBDD`), height 36px, padding 8px 12px.
-- **Text:** Body style (14px, regular), ink color. Placeholder: ink-muted.
-- **Focus:** Border shifts to maroon (`#7B1113`), 2px maroon focus ring. Smooth transition (150ms ease-out).
-- **Error:** Border shifts to red (`#DC2626`). Error text below in 12px label style.
+- **Shape:** Radius 3, white surface, 1px `control-border` (`#8A8D90`), height 36px desktop / 44px under 1024px, padding 0 10px.
+- **Text:** Body style (14/20 regular), ink color. Placeholder: `ink-3`. Every field keeps a persistent visible label above it (12/16 500).
+- **Hover:** Border shifts to `ink-3`. **Focus:** 2px ink outline, offset 2; border ink. State changes are instant.
+- **Error:** 1px danger border plus a 12/16 danger message wired with `aria-invalid` / `aria-describedby`.
+- **Disabled:** `#F1F2F3` fill, `#8A8686` text, `rule` border.
+- **Select:** Same geometry with `appearance: none` and a 12px chevron at `right 10px center`, padding-right 32px.
 
-### Chips
+### Tags
 
-- **Shape:** Rounded-full (`9999px`), padding 2px 10px, height 24px. Label typography (12px, semibold, uppercase tracked).
-- **Default:** Maroon-subtle background, maroon text. Used for priority badges, instructor tags.
-- **Selected:** Maroon background, white text. Used for active filter chips, selected day-off toggles.
-- **Removable:** Include an × icon (12px) with 4px gap. Hover: icon area gets slightly darker tint.
+- **Shape:** Height 20px, padding 0 6px, radius 2, 1px `currentColor` border, 12/16 500. No fill by default, no pill.
+- **Use:** `Restricted`, `12 left`, `Full`, `New`, `Gone`, `Differs`. Status color comes from `warn`, `danger`, `ok`, or `ink-3`.
+- **Removable:** 16px × glyph with a 44px touch target; the label is the hit area.
 
 ### Navigation
 
-The layout is a 3-column grid (`1fr 1fr 2fr` on desktop): left sidebar (courses + excluded sections), middle column (fetch form + preferences), right column (schedule results). No traditional nav bar — the grid IS the navigation.
+The layout is a control rail plus a canvas: a 336px (352px at ≥1280) rail for add/courses/constraints, and a schedule canvas that owns the remaining width. Below 1024px the rail becomes three tabs — Courses, Options, Results — with a fixed 56px bottom action bar. No traditional nav bar.
 
-- **Column headers:** Label style (uppercase, tracked), ink-muted, with a 1px bottom border.
-- **Sidebar rows:** Body style, hover gets maroon-subtle background. Active row gets a 3px maroon left accent (functional, not decorative).
-- **Collapsible sections:** Toggle chevron (12px), rotates 90° on expand. 150ms ease-out transition.
+- **Header:** 48px desktop / 44px mobile, canvas background, 1px bottom rule, sticky. Wordmark only: 8×8 maroon square + “CRS Scheduler” 17/24 600.
+- **Rail sections:** 1px `rule` between sections, 24px padding, label + count in 12/16; counts use tabular Overpass `ink-3`. The Generate button is sticky at the rail bottom above a 1px rule.
+- **Mobile tabs:** 12/16 500 with a tabular count; the selected tab carries ink text and a 2px ink bottom rule. `role="tablist"`, `aria-selected`.
+- **Selected rows:** `row-selected` background plus marker — never a 3px side stripe.
+- **Collapsible sections:** 16px chevron, rotates 90° in 90ms; no color transition.
 
 ### Schedule Grid (Signature Component)
 
-The `TimelineGrid` is the visual centerpiece — a Mon–Sat, 7AM–9PM calendar grid showing meeting blocks as colored spans.
+The `TimelineGrid` is the visual centerpiece — a Mon–Sat grid of meeting blocks, bounded by the data (default 6:00–18:00, minimum 560px wide, horizontal scroll inside the grid below 768px).
 
-- **Grid lines:** 1px border (`#D9DBDD`), light enough to see but not compete with meeting blocks.
-- **Time labels:** Mono style (JetBrains Mono, 11px, ink-muted), left-aligned in a 48px gutter.
-- **Meeting blocks:** Rounded-sm (`6px`), mono typography for time, body typography for location/instructor. Color-coded by course (auto-assigned from a fixed palette of 8 muted hues — never maroon, which is reserved for UI chrome).
-- **Hover:** Block brightens slightly, shows full details in a tooltip.
+- **Grid lines:** 1px solid `grid-line` on the hour, 1px dashed `grid-half` on the half hour, 1px `rule` between day columns. White canvas, no outer border, 1px top and bottom rule.
+- **Time labels:** 11/14 tabular Overpass `ink-3`, right-aligned in a 44px sticky gutter; meridiem only at 6 AM, 12 PM, and the last label.
+- **Day headers:** 32px sticky, `MON`…`SAT` 11/14 500 uppercase, 0.04em tracking, `ink-3`.
+- **Meeting blocks:** Radius 3, 1px block rule, block ink, block wash; code 12/14 600, room 11/14 400, time 11/14 tabular. Lane-assigned on overlap. Hover uses `color-mix` with 4% ink and keeps the border; selected is a 2px ink outline.
+- **Details:** 240px popover (radius 4, 1px rule, `--shadow-popover`) on focus or after 120ms hover; no arrow, no blur.
 
 ## 6. Do's and Don'ts
 
 ### Do:
 
-- **Do** use maroon only for UI chrome — buttons, selected states, focus rings, priority indicators. Never for data content.
-- **Do** use JetBrains Mono for CRNs, course codes, schedule times, and slot counts. Character-aligned data demands monospace.
-- **Do** keep cards flat at rest. Shadow only on hover. Static shadows are heavy.
-- **Do** use the 3-column grid for all primary content. The layout IS the navigation — don't add a nav bar.
-- **Do** use tonal layering (Paper → Surface) to separate content areas. The background shift does the work borders used to do.
-- **Do** keep body text at 14px minimum. Schedule data is dense; small text punishes scanning.
-- **Do** use the Label style (uppercase, tracked, semibold, 12px) for structural section headers. One per section, never stacked.
+- **Do** use maroon only for UI chrome — primary fill, checked/selected controls, rank markers. Never for data content.
+- **Do** use Overpass Mono only in the control rail for CRNs, course codes, and section codes. The generated schedule, agenda, table, and compare views use tabular Overpass.
+- **Do** keep surfaces flat at rest and on hover. Shadow only on dialogs and popovers.
+- **Do** use the rail + canvas layout for primary content; below 1024px use tabs and the bottom action bar. Don't add a nav bar.
+- **Do** use tonal layering (Canvas → Surface) to separate content areas. The background shift does the work borders used to do.
+- **Do** keep body prose at 14px minimum. Labels, meta, and control-rail identifiers may be 11–12px by design.
+- **Do** use the Label style (sentence case, 12/16, 500, `ink-3`) for structural labels. One per section, never stacked.
 
 ### Don't:
 
 - **Don't** use SaaS marketing clichés — no gradient text, no glassmorphism, no hero sections, no eyebrow kickers above every section, no numbered section markers. From PRODUCT.md: "No SaaS marketing templates."
-- **Don't** use side-stripe borders (`border-left` > 1px) as decoration. The one exception: a 3px maroon left accent on selected cards and active sidebar rows, because it communicates state, not decoration.
-- **Don't** use warm-tinted backgrounds (`bg-yellow-50`, `bg-stone-50`, `bg-amber-50`, or any hue in the 40–100° range). The page background is cool off-white. Warmth comes from the maroon accent.
+- **Don't** use side-stripe borders (`border-left` > 1px), pills, or `rounded-full`. Selected rows are background + marker + `aria-current`.
+- **Don't** use warm-tinted backgrounds (`bg-yellow-50`, `bg-stone-50`, `bg-amber-50`, or any hue in the 40–100° range). The page background is cool off-white (`#F3F4F5`). Warmth comes from the maroon accent.
 - **Don't** use maroon as a background wash or full-width banner. The Ten Percent Rule: maroon occupies ≤10% of any visible surface.
 - **Don't** use dark backgrounds or dark mode. This is a scheduling tool used in classrooms, libraries, and outdoor benches — light mode only, high contrast for ambient-light readability.
-- **Don't** set body text below 14px. Schedule data is inherently dense; shrinking text below 14px punishes scanning and violates the "fast to scan" principle.
-- **Don't** animate layout properties (width, height, top, left). Use `transform` and `opacity` for transitions. Reduced motion: crossfade or instant.
+- **Don't** set body prose below 14px. Schedule data is inherently dense; shrinking prose below 14px punishes scanning and violates the "fast to scan" principle.
+- **Don't** add shadows to cards, rows, or buttons; don't animate layout properties (width, height, top, left). Use `transform` and `opacity` for the four approved motion patterns. Reduced motion: instant.
 - **Don't** gate content behind reveal animations. All content must be visible in the default state. Animations enhance, not deliver.

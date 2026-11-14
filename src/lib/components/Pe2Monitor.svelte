@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { parseCRSHtml } from '$lib';
+	import Icon from './Icon.svelte';
+	import Notice from './Notice.svelte';
 
 	type Pe2Status = 'new' | 'unchanged' | 'gone';
 	interface Pe2Section {
@@ -13,6 +15,8 @@
 	const LS_PE2_PREV = 'pe2-previous';
 	const LS_PE2_FETCHED = 'pe2-fetched-at';
 	const LS_PE2_SHOW_ALL = 'pe2-show-all';
+
+	const uid = $props.id();
 
 	let pe2Sections = $state<Pe2Section[]>(loadJson(LS_PE2_SECTIONS, []));
 	let previousSections = $state<Array<{ code: string; slotsLeft: number; capacity: number }>>(
@@ -33,21 +37,12 @@
 		}
 	}
 
-	function savePersistence() {
+	function persist() {
 		localStorage.setItem(LS_PE2_SECTIONS, JSON.stringify(pe2Sections));
 		localStorage.setItem(LS_PE2_PREV, JSON.stringify(previousSections));
 		localStorage.setItem(LS_PE2_FETCHED, JSON.stringify(pe2FetchedAt));
 		localStorage.setItem(LS_PE2_SHOW_ALL, JSON.stringify(showAllPe2));
 	}
-
-	$effect(() => {
-		// track dependencies — save on any change
-		void pe2Sections;
-		void previousSections;
-		void pe2FetchedAt;
-		void showAllPe2;
-		savePersistence();
-	});
 
 	const visibleCount = $derived(pe2Sections.filter((s) => s.status !== 'gone').length);
 
@@ -59,10 +54,42 @@
 		})
 	);
 
+	const checkedLabel = $derived(
+		pe2FetchedAt
+			? new Date(pe2FetchedAt).toLocaleTimeString([], {
+					hour: '2-digit',
+					minute: '2-digit'
+				})
+			: null
+	);
+
+	const sectionLabel = $derived(
+		`${visibleCount} ${visibleCount === 1 ? 'section' : 'sections'}`
+	);
+
+	function slotText(section: Pe2Section): string {
+		return section.capacity > 0
+			? `${section.slotsLeft} / ${section.capacity} slots`
+			: `${section.slotsLeft} slots left`;
+	}
+
+	function statusText(section: Pe2Section): string {
+		if (section.status === 'new') return 'New';
+		if (section.status === 'gone') return 'Gone';
+		if (section.slotsLeft > 0) return `${section.slotsLeft} left`;
+		return 'Full';
+	}
+
+	function statusTone(section: Pe2Section): 'info' | 'danger' | 'ok' | 'warn' {
+		if (section.status === 'new') return 'info';
+		if (section.status === 'gone') return 'danger';
+		if (section.slotsLeft > 0) return 'ok';
+		return 'warn';
+	}
+
 	async function fetchPe2() {
 		pe2Error = null;
 		isPe2Fetching = true;
-
 		try {
 			const res = await fetch('/api/fetch-crs', {
 				method: 'POST',
@@ -98,164 +125,356 @@
 			pe2Error = err instanceof Error ? err.message : 'Failed to fetch PE 2 classes.';
 		}
 		isPe2Fetching = false;
+		persist();
+	}
+
+	function handleShowAllChange(event: Event) {
+		showAllPe2 = (event.currentTarget as HTMLInputElement).checked;
+		persist();
+		void fetchPe2();
 	}
 </script>
 
-<section class="rounded-md border border-border bg-surface p-5">
-	<div class="mb-4 flex items-center justify-between">
-		<div>
-			<h2 class="text-sm font-semibold tracking-wide text-ink-muted uppercase">PE 2 Classes</h2>
-			<p class="mt-0.5 text-xs text-ink-muted">
-				{visibleCount}
-				{showAllPe2 ? 'section' : 'section'}{visibleCount === 1 ? '' : 's'}
-				{#if pe2FetchedAt}
-					• updated <span class="font-mono"
-						>{new Date(pe2FetchedAt).toLocaleTimeString([], {
-							hour: '2-digit',
-							minute: '2-digit'
-						})}</span
-					>
-				{/if}
-			</p>
-		</div>
-		<div class="flex items-center gap-2">
-			<label class="flex cursor-pointer items-center gap-1.5 text-xs text-ink-muted">
+<section class="pe2" aria-labelledby={`${uid}-title`}>
+	<details class="pe2-details">
+		<summary class="pe2-summary">
+			<span class="chev" aria-hidden="true"><Icon name="chevron" size={16} /></span>
+			<span class="pe2-heading">
+				<span id={`${uid}-title`} class="pe2-title">PE 2 availability</span>
+				<span class="pe2-meta">
+					{checkedLabel ? `Checked ${checkedLabel}` : 'Not checked yet'}
+				</span>
+			</span>
+			<span class="pe2-count">{sectionLabel}</span>
+		</summary>
+
+		<div class="pe2-body">
+			<div class="pe2-controls">
+				<label class="full-toggle" for={`${uid}-show-all`}>
+					<input
+						id={`${uid}-show-all`}
+						class="checkbox"
+						type="checkbox"
+						checked={showAllPe2}
+						onchange={handleShowAllChange}
+					/>
+					<span>Show full sections</span>
+				</label>
+				<button
+					type="button"
+					class="btn btn-secondary refresh-btn"
+					disabled={isPe2Fetching}
+					onclick={fetchPe2}
+				>
+					{isPe2Fetching ? 'Refreshing…' : 'Refresh'}
+				</button>
+			</div>
+
+			{#if isPe2Fetching}
+				<p class="progress-text" aria-live="polite">Refreshing PE 2 availability…</p>
+			{/if}
+
+			{#if pe2Error}
+				<div class="notice-slot">
+					<Notice
+						kind="danger"
+						title="Could not refresh PE 2 availability"
+						detail={pe2Error}
+					/>
+				</div>
+			{/if}
+
+			<div class="field">
+				<label class="label" for={`${uid}-search`}>Search PE 2 sections</label>
 				<input
-					type="checkbox"
-					bind:checked={showAllPe2}
-					onchange={fetchPe2}
-					class="h-3.5 w-3.5 rounded border-border-hover text-maroon transition-colors duration-150 focus:ring-2 focus:ring-maroon focus:ring-offset-0"
+					id={`${uid}-search`}
+					class="input"
+					type="search"
+					autocomplete="off"
+					placeholder="PE 2 Varsity"
+					bind:value={pe2Search}
 				/>
-				Show all
-			</label>
-			<button
-				onclick={fetchPe2}
-				disabled={isPe2Fetching}
-				class="flex items-center gap-1.5 rounded-lg bg-maroon px-3 py-1.5 text-xs font-semibold text-surface transition hover:bg-maroon-hover focus:ring-2 focus:ring-maroon focus:ring-offset-2 focus:outline-none disabled:bg-maroon-hover active:scale-[0.98]"
-			>
-				{#if isPe2Fetching}
-					<svg class="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-						<circle
-							class="opacity-25"
-							cx="12"
-							cy="12"
-							r="10"
-							stroke="currentColor"
-							stroke-width="4"
-						/>
-						<path
-							class="opacity-75"
-							fill="currentColor"
-							d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-						/>
-					</svg>
-					Refreshing…
-				{:else}
-					<svg
-						class="h-3.5 w-3.5"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						viewBox="0 0 24 24"
-					>
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-						/>
-					</svg>
-					Refresh
+				{#if pe2Search.trim()}
+					<p class="meta count-text">
+						{filteredPe2Sections.length} of {pe2Sections.length} sections
+					</p>
 				{/if}
-			</button>
-		</div>
-	</div>
+			</div>
 
-	<div class="mb-3">
-		<input
-			type="text"
-			bind:value={pe2Search}
-			placeholder="Search course code or section..."
-			class="w-full rounded-sm border border-border-hover bg-surface px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted transition-colors duration-150 focus:border-maroon focus:ring-2 focus:ring-maroon focus:ring-offset-0 focus:outline-none"
-		/>
-		{#if pe2Search.trim()}
-			<p class="mt-1 text-xs text-ink-muted">
-				{filteredPe2Sections.length} of {pe2Sections.length} sections
-			</p>
-		{/if}
-	</div>
-
-	{#if pe2Error}
-		<div class="mb-3 rounded-md border border-danger-border bg-danger-bg p-3 text-sm text-danger">
-			{pe2Error}
-		</div>
-	{/if}
-
-	{#if pe2Sections.length === 0}
-		<div
-			class="rounded-md border border-dashed border-border-hover bg-paper py-6 text-center"
-		>
-			{#if pe2FetchedAt === null}
-				<p class="text-sm font-medium text-ink-muted">Check PE 2 availability</p>
-				<p class="mt-1 text-xs text-ink-muted">Click Refresh to see open sections.</p>
+			{#if pe2Sections.length === 0}
+				<div class="empty">
+					{#if pe2FetchedAt === null}
+						<p class="empty-title">Check PE 2 availability</p>
+						<p class="empty-body">Refresh to see open sections.</p>
+					{:else}
+						<p class="empty-title">No open PE 2 classes</p>
+						<p class="empty-body">
+							Check back later or turn on “Show full sections”.
+						</p>
+					{/if}
+				</div>
 			{:else}
-				<p class="text-sm font-medium text-ink-muted">No open PE 2 classes</p>
-				<p class="mt-1 text-xs text-ink-muted">
-					Check back later or enable 'Show all' to see full sections.
-				</p>
+				<ul class="pe2-list">
+					{#each filteredPe2Sections as section (section.code + '-' + section.status)}
+						<li class="pe2-row" data-status={section.status}>
+							<div class="pe2-info">
+								<span class="pe2-code mono">{section.code}</span>
+								<span class="pe2-slots">{slotText(section)}</span>
+							</div>
+							<span class="tag pe2-status" data-tone={statusTone(section)}>
+								{statusText(section)}
+							</span>
+						</li>
+					{:else}
+						<li class="empty-row">No sections match “{pe2Search.trim()}”.</li>
+					{/each}
+				</ul>
 			{/if}
 		</div>
-	{:else}
-		<ul class="max-h-64 space-y-1.5 overflow-y-auto">
-			{#each filteredPe2Sections as section (section.code + '-' + section.status)}
-				<li
-					class="flex items-center justify-between rounded-md border border-border bg-surface px-3 py-2 transition-colors duration-150 hover:border-border-hover"
-				>
-					<div class="min-w-0 flex-1">
-						<p
-							class="truncate font-mono text-sm font-semibold {section.status === 'gone'
-								? 'text-ink-muted line-through'
-								: 'text-ink'}"
-						>
-							{section.code}
-						</p>
-						<p
-							class="font-mono text-xs {section.status === 'gone'
-								? 'text-ink-muted opacity-70'
-								: 'text-ink-muted'}"
-						>
-							{#if section.capacity > 0}
-								{section.slotsLeft} / {section.capacity} slots
-							{:else}
-								{section.slotsLeft} slots left
-							{/if}
-						</p>
-					</div>
-					<span
-						class="ml-2 shrink-0 rounded-full px-2 py-0.5 text-xs font-medium {section.status ===
-						'new'
-							? 'bg-maroon-subtle text-maroon'
-							: section.status === 'gone'
-								? 'bg-danger-bg text-danger'
-								: section.slotsLeft > 0
-									? 'bg-success-bg text-success'
-									: 'bg-paper text-ink-muted'}"
-					>
-						{section.status === 'new'
-							? 'New'
-							: section.status === 'gone'
-								? 'Gone'
-								: section.slotsLeft > 0
-									? section.slotsLeft + ' left'
-									: 'Full'}
-					</span>
-				</li>
-			{:else}
-				<li
-					class="rounded-md border border-dashed border-border-hover bg-paper py-4 text-center text-xs text-ink-muted"
-				>
-					No sections match "{pe2Search}"
-				</li>
-			{/each}
-		</ul>
-	{/if}
+	</details>
 </section>
+
+<style>
+	.pe2 {
+		padding: 24px 0 0;
+		border-top: 1px solid var(--color-rule);
+	}
+
+	.pe2-summary {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.pe2-summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.chev {
+		display: inline-flex;
+		flex: none;
+		color: var(--color-ink-3);
+		transition: transform var(--dur-1) var(--ease-out);
+	}
+
+	.pe2-details[open] .chev {
+		transform: rotate(90deg);
+	}
+
+	.pe2-heading {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.pe2-title {
+		font-size: var(--text-sm);
+		line-height: var(--text-sm--line-height);
+		font-weight: 600;
+	}
+
+	.pe2-meta {
+		overflow: hidden;
+		font-size: var(--text-xs);
+		line-height: var(--text-xs--line-height);
+		color: var(--color-ink-3);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.pe2-count {
+		flex: none;
+		font-size: var(--text-xs);
+		line-height: var(--text-xs--line-height);
+		color: var(--color-ink-3);
+	}
+
+	.pe2-body {
+		padding-top: 8px;
+	}
+
+	.pe2-controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 12px;
+	}
+
+	.full-toggle {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 32px;
+		font-size: var(--text-sm);
+		line-height: var(--text-sm--line-height);
+		color: var(--color-ink);
+		cursor: pointer;
+	}
+
+	.checkbox {
+		appearance: none;
+		flex: none;
+		width: 16px;
+		height: 16px;
+		margin: 0;
+		border: 1.5px solid var(--color-control-border);
+		border-radius: var(--radius-xs);
+		background-color: var(--color-surface);
+		cursor: pointer;
+	}
+
+	.checkbox:hover {
+		border-color: var(--color-ink-3);
+	}
+
+	.checkbox:checked {
+		border-color: var(--color-maroon);
+		background-color: var(--color-maroon);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5 5 9l4.5-5.5' fill='none' stroke='%23ffffff' stroke-width='1.75' stroke-linecap='square'/%3E%3C/svg%3E");
+		background-repeat: no-repeat;
+		background-position: center;
+		background-size: 12px 12px;
+	}
+
+	.refresh-btn {
+		flex: none;
+	}
+
+	.progress-text {
+		margin: 8px 0 0;
+		font-size: var(--text-xs);
+		line-height: var(--text-xs--line-height);
+		color: var(--color-ink-3);
+	}
+
+	.notice-slot {
+		margin-top: 12px;
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		margin-top: 12px;
+	}
+
+	.count-text {
+		margin: 0;
+	}
+
+	.empty {
+		padding-top: 12px;
+		margin-top: 12px;
+		border-top: 1px solid var(--color-rule);
+	}
+
+	.empty-title {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: var(--text-sm--line-height);
+		font-weight: 600;
+	}
+
+	.empty-body {
+		margin: 4px 0 0;
+		font-size: var(--text-sm);
+		line-height: var(--text-sm--line-height);
+		color: var(--color-ink-2);
+	}
+
+	.pe2-list {
+		max-height: 256px;
+		margin: 12px 0 0;
+		padding: 0;
+		overflow-y: auto;
+		list-style: none;
+		border-top: 1px solid var(--color-rule);
+	}
+
+	.pe2-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 40px;
+		padding: 4px 0;
+		border-bottom: 1px solid var(--color-rule);
+	}
+
+	.pe2-row:last-child {
+		border-bottom: 0;
+	}
+
+	.pe2-info {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 2px 8px;
+		min-width: 0;
+	}
+
+	.pe2-code {
+		overflow: hidden;
+		font-size: var(--text-xs);
+		line-height: var(--text-xs--line-height);
+		font-weight: 600;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.pe2-row[data-status='gone'] .pe2-code {
+		color: var(--color-ink-3);
+		text-decoration: line-through;
+	}
+
+	.pe2-slots {
+		font-size: var(--text-2xs);
+		line-height: var(--text-2xs--line-height);
+		color: var(--color-ink-3);
+		white-space: nowrap;
+	}
+
+	.pe2-row[data-status='gone'] .pe2-slots {
+		color: var(--color-ink-3);
+	}
+
+	.pe2-status {
+		flex: none;
+	}
+
+	.pe2-status[data-tone='info'] {
+		color: var(--color-info);
+	}
+
+	.pe2-status[data-tone='ok'] {
+		color: var(--color-ok);
+	}
+
+	.pe2-status[data-tone='warn'] {
+		color: var(--color-warn);
+	}
+
+	.pe2-status[data-tone='danger'] {
+		color: var(--color-danger);
+	}
+
+	.empty-row {
+		padding: 12px 0;
+		font-size: var(--text-xs);
+		line-height: var(--text-xs--line-height);
+		color: var(--color-ink-3);
+		border-top: 1px solid var(--color-rule);
+	}
+
+	@media (max-width: 1023.98px) {
+		.full-toggle {
+			min-height: 44px;
+		}
+	}
+</style>

@@ -29,6 +29,8 @@ export interface Course {
 }
 
 export interface Schedule {
+	/** Stable identity: member CRNs sorted ascending, joined with "-". */
+	id: string;
 	sections: Section[]; // one per course
 	score: number; // priority-weighted score for ranking (background)
 	probability: number; // raw probability 0–1 for display
@@ -37,4 +39,24 @@ export interface Schedule {
 export interface ScheduleResult {
 	schedules: Schedule[];
 	lockedConflict?: boolean; // true when locked CRNs overlap with each other
+	/** First conflicting pair of locked CRNs, in lock order. Set when lockedConflict is true. */
+	lockedConflictCrns?: [number, number];
+	/** Number of complete combinations collected (capped at MAX_EXAMINED). */
+	examined?: number;
+	/** True when the leaf cap was reached, so more combinations may exist. */
+	truncated?: boolean;
+	/** Enrolled CRNs that were not found in any loaded course. Set when non-empty. */
+	enrolledMissingCrns?: number[];
+}
+
+/** Result ordering shown in the results toolbar. */
+export type SortKey = 'fit' | 'chance' | 'earliest' | 'freeDays';
+
+/** Async status shared by fetch, refresh, and generation surfaces. */
+export interface BusyState {
+	kind: 'idle' | 'running' | 'ok' | 'warn' | 'error';
+	message: string;
+	detail?: string;
+	items?: string[];
+	progress?: { done: number; total: number };
 }

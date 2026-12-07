@@ -1,8 +1,7 @@
 import { db } from './db';
 import { parseCRSHtml } from './parser';
+import { batchLetterUrl } from './term';
 import type { Course, Section } from './types';
-
-const TERM_CODE = '120261';
 
 /** Progress tick for the fetch UI. `done` counts completed pages. */
 export interface CourseFetchProgress {
@@ -18,6 +17,7 @@ export interface CourseFetchError {
 
 export interface FetchCoursesOptions {
 	names: string[];
+	termCode: string;
 	sourceUrl?: string;
 	onProgress?: (progress: CourseFetchProgress) => void;
 }
@@ -115,12 +115,13 @@ async function upsertCourse(
 
 /**
  * Fetch one course list from a given schedule URL, or batch-fetch by first
- * letter (M, T, W, …) when no URL is supplied. Courses are upserted by
- * normalized name, so fetching one twice updates it instead of duplicating it.
- * A failing course or page does not stop the rest.
+ * letter (M, T, W, …) for `termCode` when no URL is supplied. Courses are
+ * upserted by normalized name, so fetching one twice updates it instead of
+ * duplicating it. A failing course or page does not stop the rest.
  */
 export async function fetchCourses({
 	names,
+	termCode,
 	sourceUrl,
 	onProgress
 }: FetchCoursesOptions): Promise<FetchCoursesResult> {
@@ -185,7 +186,7 @@ export async function fetchCourses({
 		const letters = [...byLetter.keys()];
 		let done = 0;
 		for (const letter of letters) {
-			const pageUrl = `https://crs.upd.edu.ph/schedule/${TERM_CODE}/${letter}`;
+			const pageUrl = batchLetterUrl(termCode, letter);
 			onProgress?.({
 				done,
 				total: letters.length,

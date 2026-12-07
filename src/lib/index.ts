@@ -30,6 +30,20 @@ export {
 	clearResults
 } from './resultStorage';
 export type { StoredResults, ResultsMeta } from './resultStorage';
+export {
+	TERM_CODE_STORAGE_KEY,
+	TERM_SEASONS,
+	buildTermCode,
+	parseTermCode,
+	isTermCode,
+	currentAyStart,
+	inferTermCode,
+	termLabel,
+	batchLetterUrl,
+	parseBatchUrl,
+	retargetBatchUrl
+} from './term';
+export type { TermSeason, TermParts } from './term';
 export { fetchCourses } from './courseFetch';
 export type {
 	FetchCoursesOptions,

@@ -2,13 +2,19 @@
 	import { onMount, tick } from 'svelte';
 	import { browser } from '$app/environment';
 	import {
+		batchLetterUrl,
 		clearResults,
 		db,
 		fetchCourses,
 		generateSchedules,
+		inferTermCode,
+		isTermCode,
 		loadResults,
 		parseCRSHtml,
+		retargetBatchUrl,
 		saveResults,
+		TERM_CODE_STORAGE_KEY,
+		termLabel,
 		type BusyState,
 		type Course,
 		type Schedule,
@@ -79,13 +85,13 @@
 		{ value: 'options', label: 'Options' },
 		{ value: 'results', label: 'Results' }
 	];
-	const TERM_CODE = '120261';
 	const COMPARE_CAP = 3;
 
 	let innerWidth = $state(1280);
 	let activeTab = $state<Tab>('courses');
 
 	let courses = $state<Course[]>([]);
+	let termCode = $state(inferTermCode());
 	let courseName = $state('');
 	let sourceUrl = $state('');
 	let courseNameError = $state('');
@@ -302,7 +308,25 @@
 		if (legacyZero !== null) localStorage.removeItem('showZeroSlot');
 		localStorage.removeItem('showExcluded');
 
+		const storedTerm = localStorage.getItem(TERM_CODE_STORAGE_KEY);
+		if (isTermCode(storedTerm)) {
+			termCode = storedTerm;
+		} else {
+			localStorage.removeItem(TERM_CODE_STORAGE_KEY);
+			termCode = inferTermCode();
+		}
+
 		prefsReady = true;
+	}
+
+	function setTerm(code: string): void {
+		if (!isTermCode(code) || code === termCode) return;
+		termCode = code;
+		localStorage.setItem(TERM_CODE_STORAGE_KEY, code);
+		fetchState = { kind: 'idle', message: '' };
+		refreshState = { kind: 'idle', message: '' };
+		refreshNotice = null;
+		announce(`Term set to ${termLabel(code)}.`);
 	}
 
 	function saveDaysOff(): void {
@@ -459,6 +483,7 @@
 		try {
 			const result = await fetchCourses({
 				names,
+				termCode,
 				sourceUrl: sourceUrl.trim() || undefined,
 				onProgress: (progress) => {
 					fetchState = {
@@ -552,10 +577,11 @@
 		const urlMap = new Map<string, string[]>();
 		for (const course of snapshotCourses) {
 			const letter = course.name.trim()[0]?.toUpperCase() ?? '';
-			const url = course.sourceUrl?.trim()
-				? course.sourceUrl.trim()
+			const storedUrl = course.sourceUrl?.trim() ?? '';
+			const url = storedUrl
+				? (retargetBatchUrl(storedUrl, termCode) ?? storedUrl)
 				: /^[A-Z]$/.test(letter)
-					? `https://crs.upd.edu.ph/schedule/${TERM_CODE}/${letter}`
+					? batchLetterUrl(termCode, letter)
 					: '';
 			if (!url) continue;
 			const group = urlMap.get(url);
@@ -994,11 +1020,13 @@
 							{busy}
 							{fetchState}
 							{refreshState}
+							{termCode}
 							bind:courseName
 							bind:sourceUrl
 							{courseNameError}
 							onfetch={handleFetch}
 							onrefresh={handleRefresh}
+							ontermchange={setTerm}
 							onremove={removeCourse}
 							onpriority={saveCoursePriority}
 							ontogglelock={toggleLock}
@@ -1023,6 +1051,7 @@
 							{daysOff}
 							{excludedInstructors}
 							bind:includeZeroSlot
+							{termCode}
 							ontoggleDay={toggleDayOff}
 							onaddInstructor={addInstructor}
 							onremoveInstructor={removeInstructor}

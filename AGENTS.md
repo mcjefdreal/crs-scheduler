@@ -34,7 +34,8 @@ pnpm build    # production build
 - `explain.ts` — `explainSchedule(schedule, courses, options)` reproduces the scheduler math (`fitScore` equals `schedule.score`) and breaks it into section availability, priority, early-class, and day-off factors. `diagnoseNoSchedules()` explains empty results (empty courses, locked pair, course-vs-course conflict). Already-enrolled sections report chance `1`, priority `0`, and are skipped from every factor; `enrolledCount` / `remainingCount` split the schedule.
 - `format.ts` — shared `formatTime`, `formatTimeRange`, `formatMeetingDays`, `formatMeeting`, `totalUnits`, `freeDays`, `earliestStartMin`, `latestEndMin`, `dayCount`, `gapMinutes`, `DAY_LETTERS`. No component duplicates these.
 - `resultStorage.ts` — versioned localStorage key `crs-scheduler:results:v1`, guarded by `courseFingerprint(courses)`. `saveResults()` / `loadResults()` / `clearResults()`. Stored `enrolledCrns` is part of the result identity, matched as an order-insensitive set; legacy payloads without the field load only while the current enrolled set is empty.
-- `courseFetch.ts` — single fetch flow `fetchCourses({ names, sourceUrl, onProgress })` using `/api/fetch-crs`; batch mode derives first letters and fetches `https://crs.upd.edu.ph/schedule/120261/{LETTER}`; upserts by normalized course name so re-fetching updates instead of duplicating; returns `{ added, errors }`.
+- `term.ts` — term-code helpers only: `TermSeason` (`1` First, `2` Second, `4` Midyear), `buildTermCode`, `parseTermCode`, `isTermCode`, `currentAyStart`, `inferTermCode`, `termLabel`, `batchLetterUrl`, `parseBatchUrl`, `retargetBatchUrl`, plus `TERM_CODE_STORAGE_KEY` / `TERM_SEASONS`. No DOM or storage access.
+- `courseFetch.ts` — single fetch flow `fetchCourses({ names, termCode, sourceUrl, onProgress })` using `/api/fetch-crs`; batch mode derives first letters and fetches `https://crs.upd.edu.ph/schedule/{termCode}/{LETTER}` (via `batchLetterUrl`); upserts by normalized course name so re-fetching updates instead of duplicating; returns `{ added, errors }`.
 - `db.ts` — Dexie `CRSDatabase` with the `courses` table (no version bump during the overhaul).
 - `index.ts` — barrel exports.
 
@@ -52,7 +53,7 @@ pnpm build    # production build
 - `components/ResultsPanel.svelte` + `ComboRow.svelte` — sticky toolbar, combination index, one preview timetable, ranking detail, sections table, print, mobile sheet.
 - `components/CourseRail.svelte` — add/fetch form, course list with priorities, section expansion/search, bulk exclude/include, locked summary.
 - `components/Preferences.svelte` — hard filters (min gap, excluded instructors, include full sections) and ranking preferences (earliest start, days off), plus the PE 2 disclosure.
-- `components/Pe2Monitor.svelte` — persisted `pe2-sections` / `pe2-previous` / `pe2-fetched-at` / `pe2-show-all`; statuses new/unchanged/gone.
+- `components/Pe2Monitor.svelte` — term-scoped cache: `pe2-term` marks which term `pe2-sections` / `pe2-previous` / `pe2-fetched-at` belong to (loaded only on a match); `pe2-show-all` is global. Switching term clears the cache without fetching; statuses new/unchanged/gone.
 - `components/ScheduleCompare.svelte`, `components/RefreshDiff.svelte` — native-dialog compare (2–3 schedules, shared bounds, diff table) and refresh diff (added/removed/changed).
 
 ### Key Decisions
@@ -71,7 +72,10 @@ pnpm build    # production build
 - A schedule made only of enrolled sections scores 1.00 overall — no priority, early-class, or day-off penalty applies.
 - Generation is blocked while any enrolled CRN is missing from the loaded courses; the results surface lists the missing class codes and asks the user to unenlist or refresh.
 - UI wording: the data field is `enrolledCrns`, but the interface says **enlisted**; actions read **Mark as enlisted** / **Unmark as enlisted**.
-- UI preferences persist in localStorage: `earliestStartMin`, `minGapMinutes`, `daysOff`, `excludedInstructors`, `lockedCrns`, `enrolledCrns`, `includeZeroSlot`. Legacy `showZeroSlot` is migrated once and removed; `showExcluded` is gone.
+- UI preferences persist in localStorage: `earliestStartMin`, `minGapMinutes`, `daysOff`, `excludedInstructors`, `lockedCrns`, `enrolledCrns`, `includeZeroSlot`, `termCode`. Legacy `showZeroSlot` is migrated once and removed; `showExcluded` is gone.
+- The selected term lives in `termCode`; the default is date-inferred (`inferTermCode()`), malformed stored values are removed and replaced by the inferred default, and the inferred default is not persisted until the user changes the selection. The school year is entered as its start year (`2010`–`2099`); the end year is derived (`start + 1`) and read-only.
+- Refresh retargets batch-schedule URLs to the selected term (`retargetBatchUrl`); pasted/custom URLs are used as-is. The schedule-URL field shows a non-blocking mismatch hint when its term differs.
+- The PE 2 cache is scoped by `pe2-term`; changing term clears cached sections/previous/fetched-at but keeps `pe2-show-all`, and never auto-fetches.
 - Svelte 5 `$state` proxies cannot be sent to IndexedDB (structured clone fails). Deep-clone with `$state.snapshot()` before `db.courses.put()` / `bulkPut()`.
 - No page-local CSS beyond layout composition; visuals come from `layout.css` tokens and utilities.
 
@@ -79,7 +83,7 @@ pnpm build    # production build
 
 - No multi-format auto-detection — fixed column indices assumed.
 - `ALLOWED_PROGRAMS` hardcoded, not configurable via UI.
-- Term code `120261` is hardcoded in the fetch paths and PE 2 monitor.
+- The default term is date-inferred; the app does not query CRS for the active term, and a stale persisted `termCode` is not auto-advanced.
 
 ### Design Context
 

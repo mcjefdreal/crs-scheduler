@@ -1,6 +1,15 @@
 <script lang="ts">
 	import type { BusyState, Course, Section } from '$lib/types';
 	import { formatMeetingDays, formatTimeRange } from '$lib/format';
+	import {
+		buildTermCode,
+		currentAyStart,
+		parseBatchUrl,
+		parseTermCode,
+		TERM_SEASONS,
+		termLabel,
+		type TermSeason
+	} from '$lib/term';
 	import Icon from './Icon.svelte';
 	import LockButton from './LockButton.svelte';
 	import Notice from './Notice.svelte';
@@ -15,9 +24,11 @@
 		refreshState: BusyState;
 		courseName: string;
 		sourceUrl: string;
+		termCode: string;
 		courseNameError: string;
 		onfetch: () => void;
 		onrefresh: () => void;
+		ontermchange: (code: string) => void;
 		onremove: (id: string) => void;
 		onpriority: (id: string, priority: number) => void;
 		ontogglelock: (crn: number) => void;
@@ -38,9 +49,11 @@
 		refreshState,
 		courseName = $bindable(''),
 		sourceUrl = $bindable(''),
+		termCode,
 		courseNameError,
 		onfetch,
 		onrefresh,
+		ontermchange,
 		onremove,
 		onpriority,
 		ontogglelock,
@@ -68,6 +81,16 @@
 
 	const fetchDisabled = $derived(isFetching);
 	const refreshDisabled = $derived(isRefreshing || busyRunning);
+	const termDisabled = $derived(isFetching || isRefreshing);
+
+	const termParts = $derived(parseTermCode(termCode));
+	const selectedYear = $derived(termParts?.ayStart ?? currentAyStart());
+	const selectedSeason = $derived<TermSeason>(termParts?.season ?? 1);
+	const sourceUrlTerm = $derived(parseBatchUrl(sourceUrl)?.termCode ?? null);
+	const MIN_SCHOOL_YEAR = 2010;
+	const MAX_SCHOOL_YEAR = 2099;
+
+	let yearDraft = $derived(String(selectedYear));
 
 	const fetchOutcome = $derived(
 		fetchState.kind === 'ok' || fetchState.kind === 'warn' || fetchState.kind === 'error'
@@ -174,7 +197,29 @@
 	function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		if (fetchDisabled) return;
+		commitYear();
 		onfetch();
+	}
+
+	function handleYearInput(event: Event) {
+		const value = (event.currentTarget as HTMLInputElement).value;
+		yearDraft = value.replace(/\D/g, '').slice(0, 4);
+	}
+
+	function commitYear() {
+		if (termDisabled) return;
+		const year = Number(yearDraft);
+		if (!/^\d{4}$/.test(yearDraft) || year < MIN_SCHOOL_YEAR || year > MAX_SCHOOL_YEAR) {
+			yearDraft = String(selectedYear);
+			return;
+		}
+		ontermchange(buildTermCode(year, selectedSeason));
+	}
+
+	function handleSeasonChange(event: Event) {
+		const season = Number((event.currentTarget as HTMLSelectElement).value);
+		if (season !== 1 && season !== 2 && season !== 4) return;
+		ontermchange(buildTermCode(selectedYear, season));
 	}
 </script>
 
@@ -203,6 +248,57 @@
 		</div>
 
 		<div class="field">
+			<label class="label" for={`${uid}-school-year`}>School year</label>
+			<div class="year-range">
+				<input
+					id={`${uid}-school-year`}
+					class="input num year-input"
+					type="text"
+					inputmode="numeric"
+					autocomplete="off"
+					maxlength="4"
+					placeholder={String(currentAyStart())}
+					value={yearDraft}
+					disabled={termDisabled}
+					oninput={handleYearInput}
+					onchange={commitYear}
+					aria-describedby={`${uid}-school-year-hint`}
+				/>
+				<span class="year-sep" aria-hidden="true">–</span>
+				<input
+					class="input num year-input year-fixed"
+					type="text"
+					readonly
+					tabindex="-1"
+					value={selectedYear + 1}
+					aria-label="End year"
+					aria-describedby={`${uid}-school-year-hint`}
+				/>
+			</div>
+			<p id={`${uid}-school-year-hint`} class="meta">Needed to fetch the correct class list.</p>
+		</div>
+
+		<div class="field">
+			<label class="label" for={`${uid}-season`}>Term</label>
+			<select
+				id={`${uid}-season`}
+				class="select"
+				value={selectedSeason}
+				disabled={termDisabled}
+				onchange={handleSeasonChange}
+				aria-describedby={`${uid}-term-hint`}
+			>
+				{#each TERM_SEASONS as season (season.value)}
+					<option value={season.value}>{season.label}</option>
+				{/each}
+			</select>
+			<p id={`${uid}-term-hint`} class="meta term-hint">
+				<span class="mono">{termCode}</span> · {termLabel(termCode)}. Fetches and refreshes use this
+				term.
+			</p>
+		</div>
+
+		<div class="field">
 			<label class="label" for={`${uid}-source-url`}>Schedule URL (optional)</label>
 			<input
 				id={`${uid}-source-url`}
@@ -212,7 +308,16 @@
 				autocomplete="url"
 				placeholder="https://crs.upd.edu.ph/schedule/..."
 				bind:value={sourceUrl}
+				aria-describedby={`${uid}-source-url-hint`}
 			/>
+			<p id={`${uid}-source-url-hint`} class="meta">
+				{#if sourceUrlTerm && sourceUrlTerm !== termCode}
+					This URL is for term <span class="mono">{sourceUrlTerm}</span>; the selected term is
+					<span class="mono">{termCode}</span>. The URL is used instead.
+				{:else}
+					Optional. Overrides the selected term.
+				{/if}
+			</p>
 		</div>
 
 		<div class="add-actions">
@@ -571,6 +676,33 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
+	}
+
+	.year-range {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.year-input {
+		flex: 1 1 0;
+		width: auto;
+		min-width: 0;
+		text-align: center;
+	}
+
+	.year-fixed {
+		border-color: var(--color-rule);
+		background-color: var(--color-surface-2);
+		color: var(--color-ink-3);
+	}
+
+	.year-sep {
+		color: var(--color-ink-3);
+	}
+
+	.term-hint {
+		margin: 0;
 	}
 
 	.field-error {

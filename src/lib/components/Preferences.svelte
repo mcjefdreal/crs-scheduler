@@ -9,6 +9,7 @@
 		daysOff: number[];
 		excludedInstructors: string[];
 		includeZeroSlot: boolean;
+		termCode: string;
 		ontoggleDay: (day: number) => void;
 		onaddInstructor: (name: string) => void;
 		onremoveInstructor: (name: string) => void;
@@ -20,6 +21,7 @@
 		daysOff,
 		excludedInstructors,
 		includeZeroSlot = $bindable(false),
+		termCode,
 		ontoggleDay,
 		onaddInstructor,
 		onremoveInstructor
@@ -189,7 +191,7 @@
 		</div>
 	</section>
 
-	<Pe2Monitor />
+	<Pe2Monitor {termCode} />
 </div>
 
 <style>

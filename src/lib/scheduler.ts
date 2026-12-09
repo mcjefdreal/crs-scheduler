@@ -130,7 +130,7 @@ export function generateSchedules(courses: Course[], opts?: ScheduleOptions): Sc
 			: (opts?.lockedCrns ?? []);
 
 	const guaranteedSections: Section[] = [];
-	const guaranteedCourseIds = new Set<string>();
+	const guaranteedByCourse = new Map<string, Section[]>();
 	const foundCrns = new Set<number>();
 
 	for (const crn of guaranteedCrns) {
@@ -138,8 +138,10 @@ export function generateSchedules(courses: Course[], opts?: ScheduleOptions): Sc
 			const section = course.sections.find((s) => s.crn === crn);
 			if (section) {
 				guaranteedSections.push(section);
-				guaranteedCourseIds.add(course.id);
 				foundCrns.add(crn);
+				const list = guaranteedByCourse.get(course.id);
+				if (list) list.push(section);
+				else guaranteedByCourse.set(course.id, [section]);
 				break;
 			}
 		}
@@ -184,23 +186,109 @@ export function generateSchedules(courses: Course[], opts?: ScheduleOptions): Sc
 				)
 		)
 	}));
-	const valid = filtered.filter((c) => c.sections.length > 0 && !guaranteedCourseIds.has(c.id));
 
-	if (valid.length === 0 && guaranteedSections.length === 0) {
+	// A section is a lab when a meeting is typed lab; every other section is a
+	// lecture. Courses offering both are scheduled as a lec + lab pair whose
+	// meeting days match, so neither half can appear alone.
+	const isLabSection = (section: Section) =>
+		section.meetings.some((meeting) => meeting.type.includes('lab'));
+	const sectionDaysKey = (section: Section) =>
+		[...new Set(section.meetings.flatMap((meeting) => meeting.days))]
+			.sort((a, b) => a - b)
+			.join('-');
+
+	// Pairing is required by the course's original composition, not the
+	// filtered list: filtering out every lab must not turn the lectures into
+	// standalone options.
+	const pairRequired = new Set<string>();
+	for (const course of courses) {
+		const hasLab = course.sections.some(isLabSection);
+		const hasLecture = course.sections.some((section) => !isLabSection(section));
+		if (hasLab && hasLecture) pairRequired.add(course.id);
+	}
+
+	interface CourseUnit {
+		options: Section[][];
+	}
+
+	const units: CourseUnit[] = [];
+	let guaranteedPairIncomplete = false;
+
+	for (const course of filtered) {
+		const guaranteed = guaranteedByCourse.get(course.id) ?? [];
+		const labs = course.sections.filter(isLabSection);
+		const lectures = course.sections.filter((section) => !isLabSection(section));
+		const paired = pairRequired.has(course.id);
+
+		if (!paired) {
+			if (guaranteed.length > 0 || course.sections.length === 0) continue;
+			units.push({ options: course.sections.map((section) => [section]) });
+			continue;
+		}
+
+		const guaranteedLectures = guaranteed.filter((section) => !isLabSection(section));
+		const guaranteedLabs = guaranteed.filter(isLabSection);
+		let options: Section[][] = [];
+
+		if (guaranteedLectures.length > 0 && guaranteedLabs.length > 0) {
+			continue; // the pair is already pinned
+		} else if (guaranteedLectures.length > 0) {
+			const lecture = guaranteedLectures[0];
+			const key = sectionDaysKey(lecture);
+			options =
+				key === ''
+					? []
+					: labs
+							.filter((lab) => sectionDaysKey(lab) === key && !sectionsOverlap(lecture, lab))
+							.map((lab) => [lab]);
+		} else if (guaranteedLabs.length > 0) {
+			const lab = guaranteedLabs[0];
+			const key = sectionDaysKey(lab);
+			options =
+				key === ''
+					? []
+					: lectures
+							.filter(
+								(lecture) => sectionDaysKey(lecture) === key && !sectionsOverlap(lecture, lab)
+							)
+							.map((lecture) => [lecture]);
+		} else {
+			for (const lecture of lectures) {
+				const key = sectionDaysKey(lecture);
+				if (key === '') continue;
+				for (const lab of labs) {
+					if (sectionDaysKey(lab) !== key || sectionsOverlap(lecture, lab)) continue;
+					options.push([lecture, lab]);
+				}
+			}
+		}
+
+		if (options.length === 0) {
+			if (guaranteed.length > 0) guaranteedPairIncomplete = true;
+			continue;
+		}
+		units.push({ options });
+	}
+
+	if (guaranteedPairIncomplete) {
 		return { schedules: [], examined: 0, truncated: false };
 	}
 
-	// Build crn → course priority map
-	const crnToPriority = new Map<number, number>();
+	if (units.length === 0 && guaranteedSections.length === 0) {
+		return { schedules: [], examined: 0, truncated: false };
+	}
+
+	// Build crn → course map so priority applies once per course, not once per
+	// section (a paired course has two sections in the schedule).
+	const crnToCourse = new Map<number, Course>();
 	for (const course of courses) {
 		for (const section of course.sections) {
-			// Invert: P1 (value 1) = highest → effective weight 5
-			crnToPriority.set(section.crn, course.priority ? 6 - course.priority : 0);
+			crnToCourse.set(section.crn, course);
 		}
 	}
 
-	// MRV: sort courses by section count ascending
-	const sorted = [...valid].sort((a, b) => a.sections.length - b.sections.length);
+	// MRV: sort units by the number of section options ascending
+	const sorted = [...units].sort((a, b) => a.options.length - b.options.length);
 
 	const results: Schedule[] = [];
 	// Guaranteed sections seed the DFS, deduped by CRN (a CRN can be both
@@ -233,9 +321,15 @@ export function generateSchedules(courses: Course[], opts?: ScheduleOptions): Sc
 			}
 			probability *= dayoffPenalty;
 
-			// Priority multiplier (kept separate for ranking only)
-			const priorityMult = pending.reduce(
-				(prod, s) => prod * (1 + (crnToPriority.get(s.crn) ?? 0) * 0.5),
+			// Priority multiplier (kept separate for ranking only). A lab pair
+			// belongs to one course, so its priority is counted once.
+			const pendingCourses = new Set<Course>();
+			for (const section of pending) {
+				const course = crnToCourse.get(section.crn);
+				if (course) pendingCourses.add(course);
+			}
+			const priorityMult = [...pendingCourses].reduce(
+				(prod, course) => prod * (1 + (course.priority ? 6 - course.priority : 0) * 0.5),
 				1
 			);
 
@@ -248,20 +342,44 @@ export function generateSchedules(courses: Course[], opts?: ScheduleOptions): Sc
 			return;
 		}
 
-		const course = sorted[courseIdx];
-		for (const section of course.sections) {
-			const hasOverlap = selected.some((sel) => sectionsOverlap(sel, section));
-			if (hasOverlap) continue;
+		const unit = sorted[courseIdx];
+		for (const option of unit.options) {
+			const fresh: Section[] = [];
+			let blocked = false;
+			for (const section of option) {
+				if (selected.some((sel) => sel.crn === section.crn)) continue;
+				if (selected.some((sel) => sectionsOverlap(sel, section))) {
+					blocked = true;
+					break;
+				}
+				const gapViolation =
+					opts?.minGapMinutes &&
+					opts.minGapMinutes > 0 &&
+					selected.some((sel) => sectionsHaveGap(sel, section, opts.minGapMinutes!));
+				if (gapViolation) {
+					blocked = true;
+					break;
+				}
+				fresh.push(section);
+			}
+			if (blocked) continue;
 
-			const gapViolation =
-				opts?.minGapMinutes &&
-				opts.minGapMinutes > 0 &&
-				selected.some((sel) => sectionsHaveGap(sel, section, opts.minGapMinutes!));
-			if (gapViolation) continue;
+			const minGap = opts?.minGapMinutes ?? 0;
+			if (minGap > 0) {
+				for (let i = 0; i < option.length && !blocked; i++) {
+					for (let j = i + 1; j < option.length; j++) {
+						if (sectionsHaveGap(option[i], option[j], minGap)) {
+							blocked = true;
+							break;
+						}
+					}
+				}
+			}
+			if (blocked) continue;
 
-			selected.push(section);
+			selected.push(...fresh);
 			backtrack(selected, courseIdx + 1);
-			selected.pop();
+			selected.length -= fresh.length;
 		}
 	}
 

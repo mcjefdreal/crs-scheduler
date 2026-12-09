@@ -98,8 +98,13 @@ export function explainSchedule(
 	const remainingCount = pendingEntries.length;
 
 	const sectionChance = pendingEntries.reduce((product, entry) => product * entry.chance, 1);
-	const priorityMultiplier = pendingEntries.reduce(
-		(product, entry) => product * (1 + entry.priority * 0.5),
+	const pendingCourses = new Set<Course>();
+	for (const entry of pendingEntries) {
+		const course = courseByCrn.get(entry.crn);
+		if (course) pendingCourses.add(course);
+	}
+	const priorityMultiplier = [...pendingCourses].reduce(
+		(product, course) => product * (1 + effectivePriority(course) * 0.5),
 		1
 	);
 

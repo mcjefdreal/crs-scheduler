@@ -765,18 +765,18 @@
 					<button
 						type="button"
 						class="btn view-btn"
-						aria-pressed={sheetView === 'agenda'}
-						onclick={() => (sheetView = 'agenda')}
-					>
-						Agenda
-					</button>
-					<button
-						type="button"
-						class="btn view-btn"
 						aria-pressed={sheetView === 'grid'}
 						onclick={() => (sheetView = 'grid')}
 					>
 						Grid
+					</button>
+					<button
+						type="button"
+						class="btn view-btn"
+						aria-pressed={sheetView === 'agenda'}
+						onclick={() => (sheetView = 'agenda')}
+					>
+						Agenda
 					</button>
 				</div>
 

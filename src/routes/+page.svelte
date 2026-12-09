@@ -93,7 +93,6 @@
 	let courses = $state<Course[]>([]);
 	let termCode = $state(inferTermCode());
 	let courseName = $state('');
-	let sourceUrl = $state('');
 	let courseNameError = $state('');
 	let fetchState = $state<BusyState>({ kind: 'idle', message: '' });
 	let refreshState = $state<BusyState>({ kind: 'idle', message: '' });
@@ -484,7 +483,6 @@
 			const result = await fetchCourses({
 				names,
 				termCode,
-				sourceUrl: sourceUrl.trim() || undefined,
 				onProgress: (progress) => {
 					fetchState = {
 						kind: 'running',
@@ -505,7 +503,6 @@
 				undoState = null;
 				clearGenerated();
 				courseName = '';
-				sourceUrl = '';
 				fetchState =
 					items.length > 0
 						? {
@@ -1022,7 +1019,6 @@
 							{refreshState}
 							{termCode}
 							bind:courseName
-							bind:sourceUrl
 							{courseNameError}
 							onfetch={handleFetch}
 							onrefresh={handleRefresh}

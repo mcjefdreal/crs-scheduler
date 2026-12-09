@@ -18,7 +18,6 @@ export interface CourseFetchError {
 export interface FetchCoursesOptions {
 	names: string[];
 	termCode: string;
-	sourceUrl?: string;
 	onProgress?: (progress: CourseFetchProgress) => void;
 }
 
@@ -114,15 +113,13 @@ async function upsertCourse(
 }
 
 /**
- * Fetch one course list from a given schedule URL, or batch-fetch by first
- * letter (M, T, W, …) for `termCode` when no URL is supplied. Courses are
- * upserted by normalized name, so fetching one twice updates it instead of
- * duplicating it. A failing course or page does not stop the rest.
+ * Batch-fetch course lists by first letter (M, T, W, …) for `termCode`.
+ * Courses are upserted by normalized name, so fetching one twice updates it
+ * instead of duplicating it. A failing course or page does not stop the rest.
  */
 export async function fetchCourses({
 	names,
 	termCode,
-	sourceUrl,
 	onProgress
 }: FetchCoursesOptions): Promise<FetchCoursesResult> {
 	const added: Course[] = [];
@@ -147,80 +144,55 @@ export async function fetchCourses({
 		usedIds: new Set(existing.map((course) => course.id))
 	};
 
-	if (sourceUrl && sourceUrl.trim()) {
-		const url = sourceUrl.trim();
-		onProgress?.({ done: 0, total: 1, label: 'Fetching page…' });
+	const byLetter = new Map<string, string[]>();
+	for (const name of wanted) {
+		const letter = name[0]?.toUpperCase() ?? '';
+		if (!/^[A-Z]$/.test(letter)) {
+			errors.push({ name, message: 'Course name must start with a letter.' });
+			continue;
+		}
+		const group = byLetter.get(letter);
+		if (group) group.push(name);
+		else byLetter.set(letter, [name]);
+	}
+
+	const letters = [...byLetter.keys()];
+	let done = 0;
+	for (const letter of letters) {
+		const pageUrl = batchLetterUrl(termCode, letter);
+		onProgress?.({
+			done,
+			total: letters.length,
+			label: `Fetching page ${done + 1} of ${letters.length}…`
+		});
+
+		const group = byLetter.get(letter) ?? [];
 		try {
-			const sections = parseCRSHtml(await fetchPage(url));
+			const sections = parseCRSHtml(await fetchPage(pageUrl));
 			const scrapedAt = Date.now();
-			for (const name of wanted) {
+			for (const name of group) {
 				const matched = sections.filter((section) => matchesCourse(section, name));
 				if (matched.length === 0) {
 					errors.push({ name, message: 'Not found in the fetched page.' });
 					continue;
 				}
 				try {
-					added.push(await upsertCourse(name, matched, url, scrapedAt, state));
+					added.push(await upsertCourse(name, matched, pageUrl, scrapedAt, state));
 				} catch (error) {
 					errors.push({ name, message: errorMessage(error) });
 				}
 			}
 		} catch (error) {
 			const message = errorMessage(error);
-			for (const name of wanted) errors.push({ name, message });
-		}
-		onProgress?.({ done: 1, total: 1, label: 'Fetched page.' });
-	} else {
-		const byLetter = new Map<string, string[]>();
-		for (const name of wanted) {
-			const letter = name[0]?.toUpperCase() ?? '';
-			if (!/^[A-Z]$/.test(letter)) {
-				errors.push({ name, message: 'Course name must start with a letter.' });
-				continue;
-			}
-			const group = byLetter.get(letter);
-			if (group) group.push(name);
-			else byLetter.set(letter, [name]);
+			for (const name of group) errors.push({ name, message });
 		}
 
-		const letters = [...byLetter.keys()];
-		let done = 0;
-		for (const letter of letters) {
-			const pageUrl = batchLetterUrl(termCode, letter);
-			onProgress?.({
-				done,
-				total: letters.length,
-				label: `Fetching page ${done + 1} of ${letters.length}…`
-			});
-
-			const group = byLetter.get(letter) ?? [];
-			try {
-				const sections = parseCRSHtml(await fetchPage(pageUrl));
-				const scrapedAt = Date.now();
-				for (const name of group) {
-					const matched = sections.filter((section) => matchesCourse(section, name));
-					if (matched.length === 0) {
-						errors.push({ name, message: 'Not found in the fetched page.' });
-						continue;
-					}
-					try {
-						added.push(await upsertCourse(name, matched, pageUrl, scrapedAt, state));
-					} catch (error) {
-						errors.push({ name, message: errorMessage(error) });
-					}
-				}
-			} catch (error) {
-				const message = errorMessage(error);
-				for (const name of group) errors.push({ name, message });
-			}
-
-			done++;
-			onProgress?.({
-				done,
-				total: letters.length,
-				label: `Fetched page ${done} of ${letters.length}.`
-			});
-		}
+		done++;
+		onProgress?.({
+			done,
+			total: letters.length,
+			label: `Fetched page ${done} of ${letters.length}.`
+		});
 	}
 
 	const order = new Map(wanted.map((name, index) => [normalizeCourseName(name), index] as const));

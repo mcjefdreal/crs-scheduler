@@ -4,7 +4,6 @@
 	import {
 		buildTermCode,
 		currentAyStart,
-		parseBatchUrl,
 		parseTermCode,
 		TERM_SEASONS,
 		termLabel,
@@ -23,7 +22,6 @@
 		fetchState: BusyState;
 		refreshState: BusyState;
 		courseName: string;
-		sourceUrl: string;
 		termCode: string;
 		courseNameError: string;
 		onfetch: () => void;
@@ -48,7 +46,6 @@
 		fetchState,
 		refreshState,
 		courseName = $bindable(''),
-		sourceUrl = $bindable(''),
 		termCode,
 		courseNameError,
 		onfetch,
@@ -86,7 +83,6 @@
 	const termParts = $derived(parseTermCode(termCode));
 	const selectedYear = $derived(termParts?.ayStart ?? currentAyStart());
 	const selectedSeason = $derived<TermSeason>(termParts?.season ?? 1);
-	const sourceUrlTerm = $derived(parseBatchUrl(sourceUrl)?.termCode ?? null);
 	const MIN_SCHOOL_YEAR = 2010;
 	const MAX_SCHOOL_YEAR = 2099;
 
@@ -295,28 +291,6 @@
 			<p id={`${uid}-term-hint`} class="meta term-hint">
 				<span class="mono">{termCode}</span> · {termLabel(termCode)}. Fetches and refreshes use this
 				term.
-			</p>
-		</div>
-
-		<div class="field">
-			<label class="label" for={`${uid}-source-url`}>Schedule URL (optional)</label>
-			<input
-				id={`${uid}-source-url`}
-				class="input"
-				type="url"
-				inputmode="url"
-				autocomplete="url"
-				placeholder="https://crs.upd.edu.ph/schedule/..."
-				bind:value={sourceUrl}
-				aria-describedby={`${uid}-source-url-hint`}
-			/>
-			<p id={`${uid}-source-url-hint`} class="meta">
-				{#if sourceUrlTerm && sourceUrlTerm !== termCode}
-					This URL is for term <span class="mono">{sourceUrlTerm}</span>; the selected term is
-					<span class="mono">{termCode}</span>. The URL is used instead.
-				{:else}
-					Optional. Overrides the selected term.
-				{/if}
 			</p>
 		</div>
 

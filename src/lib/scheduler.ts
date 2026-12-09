@@ -211,6 +211,8 @@ export function generateSchedules(courses: Course[], opts?: ScheduleOptions): Sc
 		options: Section[][];
 	}
 
+	const originalById = new Map(courses.map((course) => [course.id, course]));
+
 	const units: CourseUnit[] = [];
 	let guaranteedPairIncomplete = false;
 
@@ -226,41 +228,63 @@ export function generateSchedules(courses: Course[], opts?: ScheduleOptions): Sc
 			continue;
 		}
 
+		// CS-style lab codes name their lecture: "CS 32 WFR/TVW1" → "CS 32 WFR".
+		// Otherwise pair by matching meeting days, then any non-overlapping lab.
+		const originalSections = (originalById.get(course.id) ?? course).sections;
+		const lectureCodes = new Set(
+			originalSections
+				.filter((section) => !isLabSection(section))
+				.map((section) => section.code.trim())
+		);
+		const labOwner = (lab: Section): string | null => {
+			const slash = lab.code.indexOf('/');
+			if (slash < 0) return null;
+			const owner = lab.code.slice(0, slash).trim();
+			return lectureCodes.has(owner) ? owner : null;
+		};
+		const explicitlyOwned = new Set(
+			originalSections
+				.filter(isLabSection)
+				.map(labOwner)
+				.filter((owner): owner is string => owner !== null)
+		);
+		const compatible = (a: Section, b: Section) => !sectionsOverlap(a, b);
+		const labsFor = (lecture: Section): Section[] => {
+			const own = lecture.code.trim();
+			if (explicitlyOwned.has(own)) {
+				return labs.filter((lab) => labOwner(lab) === own && compatible(lecture, lab));
+			}
+			const free = labs.filter((lab) => labOwner(lab) === null && compatible(lecture, lab));
+			const key = sectionDaysKey(lecture);
+			const sameDay = key === '' ? [] : free.filter((lab) => sectionDaysKey(lab) === key);
+			return sameDay.length > 0 ? sameDay : free;
+		};
+		const lecturesFor = (lab: Section): Section[] => {
+			const owner = labOwner(lab);
+			if (owner !== null) {
+				const lecture = lectures.find((entry) => entry.code.trim() === owner);
+				return lecture && compatible(lecture, lab) ? [lecture] : [];
+			}
+			const free = lectures.filter(
+				(lecture) => !explicitlyOwned.has(lecture.code.trim()) && compatible(lecture, lab)
+			);
+			const key = sectionDaysKey(lab);
+			const sameDay = key === '' ? [] : free.filter((lecture) => sectionDaysKey(lecture) === key);
+			return sameDay.length > 0 ? sameDay : free;
+		};
+
 		const guaranteedLectures = guaranteed.filter((section) => !isLabSection(section));
 		const guaranteedLabs = guaranteed.filter(isLabSection);
-		let options: Section[][] = [];
+		let options: Section[][];
 
 		if (guaranteedLectures.length > 0 && guaranteedLabs.length > 0) {
 			continue; // the pair is already pinned
 		} else if (guaranteedLectures.length > 0) {
-			const lecture = guaranteedLectures[0];
-			const key = sectionDaysKey(lecture);
-			options =
-				key === ''
-					? []
-					: labs
-							.filter((lab) => sectionDaysKey(lab) === key && !sectionsOverlap(lecture, lab))
-							.map((lab) => [lab]);
+			options = labsFor(guaranteedLectures[0]).map((lab) => [lab]);
 		} else if (guaranteedLabs.length > 0) {
-			const lab = guaranteedLabs[0];
-			const key = sectionDaysKey(lab);
-			options =
-				key === ''
-					? []
-					: lectures
-							.filter(
-								(lecture) => sectionDaysKey(lecture) === key && !sectionsOverlap(lecture, lab)
-							)
-							.map((lecture) => [lecture]);
+			options = lecturesFor(guaranteedLabs[0]).map((lecture) => [lecture]);
 		} else {
-			for (const lecture of lectures) {
-				const key = sectionDaysKey(lecture);
-				if (key === '') continue;
-				for (const lab of labs) {
-					if (sectionDaysKey(lab) !== key || sectionsOverlap(lecture, lab)) continue;
-					options.push([lecture, lab]);
-				}
-			}
+			options = lectures.flatMap((lecture) => labsFor(lecture).map((lab) => [lecture, lab]));
 		}
 
 		if (options.length === 0) {

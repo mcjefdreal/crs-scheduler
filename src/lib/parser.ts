@@ -14,9 +14,9 @@ const DAY_MAP: Record<string, number> = {
 };
 
 // Matches: DAYS START-END[AM|PM] type ROOM
-// Groups:    1      2    3  4     5   6  7     8    9
+// Groups:    1      2    3  4     5   6  7     8      9
 const MEETING_RE =
-	/([MTWHFS]+)\s+(\d{1,2})(?::(\d{2}))?(AM|PM)?\s*-\s*(\d{1,2})(?::(\d{2}))?(AM|PM)\s+(\w+)\s+(\S+)/i;
+	/([MTWHFS]+)\s+(\d{1,2})(?::(\d{2}))?(AM|PM)?\s*-\s*(\d{1,2})(?::(\d{2}))?(AM|PM)\s+([\w/]+)(?:\s+(.+))?$/i;
 
 function parseMeetingLine(line: string): Meeting | null {
 	const m = line.match(MEETING_RE);
@@ -39,7 +39,7 @@ function parseMeetingLine(line: string): Meeting | null {
 		startMin,
 		endMin,
 		type: m[8].toLowerCase(),
-		room: m[9]
+		room: m[9]?.trim() ?? ''
 	};
 }
 
@@ -74,10 +74,10 @@ function parseScheduleColumn(html: string): { meetings: Meeting[]; instructor: s
 			continue;
 		}
 
-		// Try meeting pattern
-		const meeting = parseMeetingLine(stripped);
-		if (meeting) {
-			meetings.push(meeting);
+		// Try meeting pattern; a cell line can hold several meetings split by `;`
+		for (const part of stripped.split(';')) {
+			const meeting = parseMeetingLine(part.trim());
+			if (meeting) meetings.push(meeting);
 		}
 	}
 

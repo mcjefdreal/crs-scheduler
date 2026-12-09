@@ -57,139 +57,149 @@
 </script>
 
 <div class="preferences">
-	<section class="prefs-group" aria-labelledby={`${uid}-hard-title`}>
-		<h2 id={`${uid}-hard-title`} class="group-title">Hard filters</h2>
-		<p class="group-note meta">These remove sections from every result.</p>
+	<details class="prefs-group" open>
+		<summary class="group-summary">
+			<span class="group-title">Hard filters</span>
+			<span class="group-chevron" aria-hidden="true"><Icon name="chevron" size={16} /></span>
+		</summary>
+		<div class="group-body">
+			<p class="group-note meta">These remove sections from every result.</p>
 
-		<div class="fields">
-			<div class="field">
-				<label class="label" for={`${uid}-min-gap`}>Minimum gap between classes</label>
-				<div class="input-suffix">
-					<input
-						id={`${uid}-min-gap`}
-						class="input"
-						type="number"
-						inputmode="numeric"
-						min="0"
-						max="120"
-						step="5"
-						bind:value={minGapMinutes}
-						aria-describedby={`${uid}-min-gap-help`}
-					/>
-					<span class="suffix" aria-hidden="true">min</span>
-				</div>
-				<p id={`${uid}-min-gap-help`} class="meta">Schedules with less are removed.</p>
-			</div>
-
-			<div class="field">
-				<label class="label" for={`${uid}-instructor`}>Excluded instructors</label>
-				<div class="inline-field">
-					<input
-						id={`${uid}-instructor`}
-						class="input"
-						type="text"
-						autocomplete="off"
-						placeholder="Instructor name"
-						bind:value={instructorDraft}
-						onkeydown={handleInstructorKeydown}
-						aria-describedby={`${uid}-instructor-help`}
-					/>
-					<button
-						type="button"
-						class="btn btn-secondary add-btn"
-						disabled={!instructorDraft.trim()}
-						onclick={addInstructor}
-					>
-						Add
-					</button>
+			<div class="fields">
+				<div class="field">
+					<label class="label" for={`${uid}-min-gap`}>Minimum gap between classes</label>
+					<div class="input-suffix">
+						<input
+							id={`${uid}-min-gap`}
+							class="input"
+							type="number"
+							inputmode="numeric"
+							min="0"
+							max="120"
+							step="5"
+							bind:value={minGapMinutes}
+							aria-describedby={`${uid}-min-gap-help`}
+						/>
+						<span class="suffix" aria-hidden="true">min</span>
+					</div>
+					<p id={`${uid}-min-gap-help`} class="meta">Schedules with less are removed.</p>
 				</div>
 
-				{#if excludedInstructors.length > 0}
-					<ul class="tags" aria-label="Excluded instructors">
-						{#each excludedInstructors as instructor (instructor)}
-							<li>
-								<span class="tag instructor-tag">
-									<span class="tag-name">{instructor}</span>
-									<button
-										type="button"
-										class="tag-remove"
-										aria-label={`Remove ${instructor}`}
-										onclick={() => onremoveInstructor(instructor)}
-									>
-										<Icon name="close" size={16} />
-									</button>
-								</span>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-
-				<p id={`${uid}-instructor-help`} class="meta">Exact name match.</p>
-			</div>
-
-			<div>
-				<label class="check-row" for={`${uid}-zero-slot`}>
-					<input
-						id={`${uid}-zero-slot`}
-						class="checkbox"
-						type="checkbox"
-						bind:checked={includeZeroSlot}
-						aria-describedby={`${uid}-zero-slot-help ${uid}-zero-slot-enrolled-help`}
-					/>
-					<span class="check-title">Include full sections</span>
-				</label>
-				<p id={`${uid}-zero-slot-help`} class="meta check-help">
-					Include sections with 0 slots. Use this for classes you are already enlisted in.
-				</p>
-				<p id={`${uid}-zero-slot-enrolled-help`} class="meta check-help">
-					Not needed for classes you mark as enlisted.
-				</p>
-			</div>
-		</div>
-	</section>
-
-	<section class="prefs-group" aria-labelledby={`${uid}-ranking-title`}>
-		<h2 id={`${uid}-ranking-title`} class="group-title">Ranking preferences</h2>
-		<p class="group-note meta">These change the ranking only. Nothing is removed.</p>
-
-		<div class="fields">
-			<div class="field">
-				<label class="label" for={`${uid}-earliest`}>No classes before</label>
-				<select
-					id={`${uid}-earliest`}
-					class="select"
-					bind:value={earliestStartMin}
-					aria-describedby={`${uid}-earliest-help`}
-				>
-					<option value={undefined}>None</option>
-					{#each EARLY_OPTIONS as minutes (minutes)}
-						<option value={minutes}>{formatTime(minutes)}</option>
-					{/each}
-				</select>
-				<p id={`${uid}-earliest-help`} class="meta">
-					Soft: early sections rank lower, they are not removed.
-				</p>
-			</div>
-
-			<fieldset class="days-field">
-				<legend class="label">Days off</legend>
-				<div class="days">
-					{#each DAY_OPTIONS as day (day.value)}
+				<div class="field">
+					<label class="label" for={`${uid}-instructor`}>Excluded instructors</label>
+					<div class="inline-field">
+						<input
+							id={`${uid}-instructor`}
+							class="input"
+							type="text"
+							autocomplete="off"
+							placeholder="Instructor name"
+							bind:value={instructorDraft}
+							onkeydown={handleInstructorKeydown}
+							aria-describedby={`${uid}-instructor-help`}
+						/>
 						<button
 							type="button"
-							class="day-toggle"
-							aria-pressed={daysOff.includes(day.value)}
-							aria-label={day.name}
-							onclick={() => ontoggleDay(day.value)}
+							class="btn btn-secondary add-btn"
+							disabled={!instructorDraft.trim()}
+							onclick={addInstructor}
 						>
-							{day.label}
+							Add
 						</button>
-					{/each}
+					</div>
+
+					{#if excludedInstructors.length > 0}
+						<ul class="tags" aria-label="Excluded instructors">
+							{#each excludedInstructors as instructor (instructor)}
+								<li>
+									<span class="tag instructor-tag">
+										<span class="tag-name">{instructor}</span>
+										<button
+											type="button"
+											class="tag-remove"
+											aria-label={`Remove ${instructor}`}
+											onclick={() => onremoveInstructor(instructor)}
+										>
+											<Icon name="close" size={16} />
+										</button>
+									</span>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+
+					<p id={`${uid}-instructor-help`} class="meta">Exact name match.</p>
 				</div>
-				<p class="meta days-help">Soft: each occupied chosen day lowers the ranking.</p>
-			</fieldset>
+
+				<div>
+					<label class="check-row" for={`${uid}-zero-slot`}>
+						<input
+							id={`${uid}-zero-slot`}
+							class="checkbox"
+							type="checkbox"
+							bind:checked={includeZeroSlot}
+							aria-describedby={`${uid}-zero-slot-help ${uid}-zero-slot-enrolled-help`}
+						/>
+						<span class="check-title">Include full sections</span>
+					</label>
+					<p id={`${uid}-zero-slot-help`} class="meta check-help">
+						Include sections with 0 slots. Use this for classes you are already enlisted in.
+					</p>
+					<p id={`${uid}-zero-slot-enrolled-help`} class="meta check-help">
+						Not needed for classes you mark as enlisted.
+					</p>
+				</div>
+			</div>
 		</div>
-	</section>
+	</details>
+
+	<details class="prefs-group" open>
+		<summary class="group-summary">
+			<span class="group-title">Ranking preferences</span>
+			<span class="group-chevron" aria-hidden="true"><Icon name="chevron" size={16} /></span>
+		</summary>
+		<div class="group-body">
+			<p class="group-note meta">These change the ranking only. Nothing is removed.</p>
+
+			<div class="fields">
+				<div class="field">
+					<label class="label" for={`${uid}-earliest`}>No classes before</label>
+					<select
+						id={`${uid}-earliest`}
+						class="select"
+						bind:value={earliestStartMin}
+						aria-describedby={`${uid}-earliest-help`}
+					>
+						<option value={undefined}>None</option>
+						{#each EARLY_OPTIONS as minutes (minutes)}
+							<option value={minutes}>{formatTime(minutes)}</option>
+						{/each}
+					</select>
+					<p id={`${uid}-earliest-help`} class="meta">
+						Soft: early sections rank lower, they are not removed.
+					</p>
+				</div>
+
+				<fieldset class="days-field">
+					<legend class="label">Days off</legend>
+					<div class="days">
+						{#each DAY_OPTIONS as day (day.value)}
+							<button
+								type="button"
+								class="day-toggle"
+								aria-pressed={daysOff.includes(day.value)}
+								aria-label={day.name}
+								onclick={() => ontoggleDay(day.value)}
+							>
+								{day.label}
+							</button>
+						{/each}
+					</div>
+					<p class="meta days-help">Soft: each occupied chosen day lowers the ranking.</p>
+				</fieldset>
+			</div>
+		</div>
+	</details>
 
 	<Pe2Monitor {termCode} />
 </div>
@@ -201,13 +211,53 @@
 	}
 
 	.prefs-group {
-		padding: 24px 0;
 		border-top: 1px solid var(--color-rule);
 	}
 
 	.prefs-group:first-child {
-		padding-top: 0;
 		border-top: 0;
+	}
+
+	.group-summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 20px 0;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.prefs-group:first-child .group-summary {
+		padding-top: 0;
+	}
+
+	.group-summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.group-summary:focus-visible {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-offset);
+		border-radius: var(--radius-xs);
+	}
+
+	.group-summary:hover .group-chevron {
+		color: var(--color-ink);
+	}
+
+	.group-chevron {
+		display: inline-flex;
+		flex: none;
+		color: var(--color-ink-3);
+	}
+
+	.prefs-group[open] .group-chevron {
+		transform: rotate(90deg);
+	}
+
+	.group-body {
+		padding-bottom: 20px;
 	}
 
 	.group-title {
@@ -218,7 +268,7 @@
 	}
 
 	.group-note {
-		margin: 4px 0 0;
+		margin: 0;
 	}
 
 	.fields {

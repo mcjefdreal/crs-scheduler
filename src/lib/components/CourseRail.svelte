@@ -393,6 +393,7 @@
 							aria-label={`Priority for ${course.name}. 1 = most important.`}
 							title="1 = most important"
 						>
+							<span class="priority-label" aria-hidden="true">Priority</span>
 							{#each PRIORITIES as value (value)}
 								<button
 									type="button"
@@ -886,9 +887,20 @@
 	}
 
 	.priority {
-		display: inline-flex;
+		display: flex;
 		flex: none;
+		align-items: center;
 		margin-left: auto;
+	}
+
+	.priority-label {
+		flex: none;
+		margin-right: 5px;
+		color: var(--color-ink-3);
+		font-size: 10px;
+		line-height: 12px;
+		font-weight: 400;
+		white-space: nowrap;
 	}
 
 	.priority button {

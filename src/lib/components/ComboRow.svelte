@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatMeetingDays, formatTimeRange, freeDays } from '$lib/format';
+	import { formatMeetingDays, formatTimeRange } from '$lib/format';
 	import type { Schedule } from '$lib/types';
 
 	interface Props {
@@ -27,7 +27,6 @@
 
 	const rankLabel = $derived(`#${String(rank).padStart(2, '0')}`);
 	const chance = $derived(`${(schedule.probability * 100).toFixed(1)}%`);
-	const freeCount = $derived(freeDays(schedule.sections));
 	const firstMeeting = $derived.by(() => {
 		const meetings = schedule.sections
 			.flatMap((section) => section.meetings)
@@ -44,8 +43,8 @@
 			? `${formatMeetingDays(firstMeeting.days)} ${formatTimeRange(
 					firstMeeting.startMin,
 					firstMeeting.endMin
-				)} · ${freeCount} free day${freeCount === 1 ? '' : 's'}`
-			: `No meetings · ${freeCount} free day${freeCount === 1 ? '' : 's'}`
+				)}`
+			: 'No meetings'
 	);
 
 	function clock(minutes: number): string {
@@ -69,9 +68,6 @@
 		<span class="rank">{rankLabel}</span>
 		<span class="chance">{chance}</span>
 		<span class="time">{compactTime}</span>
-		<span class="free"
-			>{freeCount} free<span class="sr-only"> day{freeCount === 1 ? '' : 's'}</span></span
-		>
 	</button>
 
 	<label class="check">
@@ -94,7 +90,7 @@
 
 	.row {
 		display: grid;
-		grid-template-columns: 8px 30px minmax(0, 1fr) auto;
+		grid-template-columns: 8px 30px minmax(0, 1fr);
 		grid-template-rows: 20px 16px;
 		align-content: center;
 		align-items: center;
@@ -162,16 +158,6 @@
 		color: var(--color-ink-3);
 		font-size: 12px;
 		line-height: 16px;
-		white-space: nowrap;
-	}
-
-	.free {
-		grid-column: 4;
-		grid-row: 2;
-		justify-self: end;
-		color: var(--color-ink-3);
-		font-size: 11px;
-		line-height: 14px;
 		white-space: nowrap;
 	}
 

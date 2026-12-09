@@ -801,7 +801,7 @@
 
 	.toolbar {
 		position: sticky;
-		top: var(--header-h);
+		top: 0;
 		z-index: var(--z-sticky);
 		display: flex;
 		flex-wrap: wrap;
@@ -1339,10 +1339,6 @@
 	}
 
 	@media (max-width: 1023.98px) {
-		.toolbar {
-			top: calc(var(--header-h-mobile) + var(--tabbar-h));
-		}
-
 		.preview {
 			display: none;
 		}

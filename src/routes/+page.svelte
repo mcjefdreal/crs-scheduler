@@ -250,7 +250,7 @@
 	async function revealResults(): Promise<void> {
 		activeTab = 'results';
 		await tick();
-		if (browser) window.scrollTo(0, 0);
+		if (browser) document.querySelector<HTMLElement>('.canvas')?.scrollTo(0, 0);
 	}
 
 	function readJson<T>(key: string, fallback: T): T {
@@ -985,7 +985,12 @@
 		{/if}
 
 		<div class="workbench">
-			<aside class="app-rail" aria-label="Courses and options" data-print="hide">
+			<aside
+				class="app-rail"
+				aria-label="Courses and options"
+				data-print="hide"
+				hidden={isMobile && activeTab === 'results'}
+			>
 				<div class="rail-scroll">
 					{#if refreshNotice}
 						<div class="rail-notice">
@@ -1143,7 +1148,7 @@
 				</div>
 			</aside>
 
-			<div class="canvas">
+			<div class="canvas" hidden={isMobile && activeTab !== 'results'}>
 				<div
 					class="canvas-group"
 					id="panel-results"
@@ -1299,7 +1304,8 @@
 	.app-shell {
 		display: flex;
 		flex-direction: column;
-		min-height: 100dvh;
+		height: 100dvh;
+		overflow: hidden;
 	}
 
 	.app-header {
@@ -1348,26 +1354,31 @@
 	}
 
 	.app-main {
+		display: flex;
 		flex: 1 1 auto;
+		flex-direction: column;
+		min-height: 0;
 		width: 100%;
-		padding-bottom: 24px;
+		overflow: hidden;
 	}
 
 	.workbench {
 		display: grid;
+		flex: 1 1 auto;
 		grid-template-columns: var(--rail-w) minmax(0, 1fr);
-		align-items: start;
+		align-items: stretch;
 		width: 100%;
 		max-width: 1720px;
+		min-height: 0;
 		margin: 0 auto;
+		overflow: hidden;
 	}
 
 	.app-rail {
-		position: sticky;
-		top: var(--header-h);
 		display: flex;
 		flex-direction: column;
-		height: calc(100dvh - var(--header-h));
+		height: 100%;
+		min-height: 0;
 		border-right: 1px solid var(--color-rule);
 	}
 
@@ -1381,6 +1392,8 @@
 		overscroll-behavior: contain;
 	}
 
+	.app-rail[hidden],
+	.canvas[hidden],
 	.rail-group[hidden],
 	.canvas-group[hidden] {
 		display: none;
@@ -1416,7 +1429,11 @@
 
 	.canvas {
 		min-width: 0;
+		height: 100%;
+		min-height: 0;
 		padding: 0 var(--gutter-md);
+		overflow: auto;
+		overscroll-behavior: contain;
 	}
 
 	.canvas-notice {
@@ -1424,6 +1441,7 @@
 	}
 
 	.page-notice {
+		flex: none;
 		max-width: 1720px;
 		margin: 0 auto;
 		padding: 12px var(--gutter-md) 0;
@@ -1583,17 +1601,20 @@
 
 		.workbench {
 			display: block;
+			height: 100%;
+			min-height: 0;
 		}
 
 		.app-rail {
-			position: static;
-			height: auto;
+			height: 100%;
+			min-height: 0;
 			border-right: 0;
 		}
 
 		.rail-scroll {
 			padding: 0;
-			overflow: visible;
+			overflow-y: auto;
+			overscroll-behavior: contain;
 		}
 
 		.rail-group {
@@ -1610,6 +1631,7 @@
 		}
 
 		.canvas {
+			height: 100%;
 			padding: 0 var(--gutter) 8px;
 		}
 
@@ -1618,15 +1640,16 @@
 		}
 
 		.app-main {
-			padding-bottom: 16px;
+			min-height: 0;
 		}
 
 		.app-actionbar {
+			position: static;
 			display: block;
 		}
 
-		.app-footer p {
-			padding: 16px var(--gutter) calc(var(--actionbar-h) + env(safe-area-inset-bottom) + 8px);
+		.app-footer {
+			display: none;
 		}
 	}
 
@@ -1655,6 +1678,26 @@
 
 		.canvas {
 			padding: 0 var(--gutter-md) 8px;
+		}
+	}
+
+	@media print {
+		.app-shell {
+			height: auto;
+			overflow: visible;
+		}
+
+		.app-main {
+			display: block;
+			overflow: visible;
+		}
+
+		.workbench,
+		.app-rail,
+		.canvas {
+			height: auto;
+			min-height: 0;
+			overflow: visible;
 		}
 	}
 </style>

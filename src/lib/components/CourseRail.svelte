@@ -30,6 +30,7 @@
 		onremove: (id: string) => void;
 		onpriority: (id: string, priority: number) => void;
 		ontogglelock: (crn: number) => void;
+		onexclude: (courseId: string, crn: number, excluded: boolean) => void;
 		onclearLocks: () => void;
 		onexcludeall: (id: string) => void;
 		onincludeall: (id: string) => void;
@@ -54,6 +55,7 @@
 		onremove,
 		onpriority,
 		ontogglelock,
+		onexclude,
 		onclearLocks,
 		onexcludeall,
 		onincludeall,
@@ -460,6 +462,7 @@
 										class="section-row"
 										data-locked={locked ? 'true' : undefined}
 										data-enrolled={enrolled ? 'true' : undefined}
+										data-excluded={section.excluded ? 'true' : undefined}
 									>
 										<div class="section-main">
 											<div class="section-line">
@@ -467,6 +470,9 @@
 												<span class="section-crn mono">Class Code {section.crn}</span>
 												{#if locked && !enrolled}
 													<span class="tag locked-tag">Locked</span>
+												{/if}
+												{#if section.excluded && !enrolled}
+													<span class="tag excluded-tag">Excluded</span>
 												{/if}
 											</div>
 											<div class="section-line section-sub">
@@ -491,8 +497,11 @@
 												</button>
 											{:else}
 												<LockButton
-													locked={locked}
+													{locked}
 													label={locked ? `Unlock ${section.code}` : `Lock ${section.code}`}
+													title={locked
+														? 'Unlock this section so it can be left out'
+														: 'Lock this section into every schedule'}
 													ontoggle={() => ontogglelock(section.crn)}
 													size="sm"
 												/>
@@ -505,6 +514,22 @@
 													onclick={() => ontoggleenrolled?.(section.crn)}
 												>
 													<Icon name="check" size={16} />
+												</button>
+												<button
+													type="button"
+													class="exclude-toggle"
+													data-excluded={section.excluded ? 'true' : undefined}
+													aria-pressed={section.excluded}
+													aria-label={section.excluded
+														? `Include ${section.code} in generated schedules`
+														: `Exclude ${section.code} from generated schedules`}
+													title={section.excluded
+														? 'Include in generated schedules'
+														: 'Exclude from generated schedules'}
+													onclick={() =>
+														onexclude(course.id, section.crn, !section.excluded)}
+												>
+													<Icon name={section.excluded ? 'plus' : 'close'} size={16} />
 												</button>
 											{/if}
 										</div>
@@ -994,6 +1019,10 @@
 		background-color: var(--color-maroon-tint);
 	}
 
+	.section-row[data-excluded='true'] {
+		background-color: var(--color-danger-wash);
+	}
+
 	.section-row[data-enrolled='true'] {
 		background-color: var(--color-surface-2);
 	}
@@ -1050,6 +1079,16 @@
 		padding: 0 4px;
 		border-color: currentColor;
 		color: var(--color-ok);
+		font-size: var(--text-2xs);
+		line-height: 1;
+		font-weight: 500;
+	}
+
+	.excluded-tag {
+		height: 18px;
+		padding: 0 4px;
+		border-color: currentColor;
+		color: var(--color-danger);
 		font-size: var(--text-2xs);
 		line-height: 1;
 		font-weight: 500;
@@ -1112,6 +1151,37 @@
 	.enroll-toggle:hover {
 		background-color: var(--color-row-hover);
 		color: var(--color-ink);
+	}
+
+	.exclude-toggle {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		border: 1px solid var(--color-rule);
+		border-radius: var(--radius-xs);
+		background-color: var(--color-surface);
+		color: var(--color-ink-2);
+		cursor: pointer;
+	}
+
+	.exclude-toggle:hover {
+		border-color: var(--color-control-border);
+		background-color: var(--color-row-hover);
+		color: var(--color-ink);
+	}
+
+	.exclude-toggle[data-excluded='true'] {
+		border-color: var(--color-danger);
+		background-color: transparent;
+		color: var(--color-danger);
+	}
+
+	.exclude-toggle[data-excluded='true']:hover {
+		background-color: var(--color-danger-wash);
 	}
 
 	.enrolled-toggle {
@@ -1248,6 +1318,11 @@
 		}
 
 		.enroll-toggle {
+			width: 44px;
+			height: 44px;
+		}
+
+		.exclude-toggle {
 			width: 44px;
 			height: 44px;
 		}

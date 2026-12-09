@@ -1026,6 +1026,7 @@
 							onremove={removeCourse}
 							onpriority={saveCoursePriority}
 							ontogglelock={toggleLock}
+							onexclude={setSectionExcluded}
 							onclearLocks={clearLocks}
 							ontoggleenrolled={toggleEnrolled}
 							onclearenrolled={clearEnrolled}

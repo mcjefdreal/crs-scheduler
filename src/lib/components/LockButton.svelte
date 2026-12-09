@@ -4,11 +4,12 @@
 	interface Props {
 		locked: boolean;
 		label: string;
+		title?: string;
 		ontoggle: () => void;
 		size?: 'sm' | 'md';
 	}
 
-	let { locked, label, ontoggle, size = 'md' }: Props = $props();
+	let { locked, label, title = label, ontoggle, size = 'md' }: Props = $props();
 </script>
 
 <button
@@ -18,6 +19,7 @@
 	data-locked={locked ? 'true' : undefined}
 	aria-pressed={locked}
 	aria-label={label}
+	title={title}
 	onclick={ontoggle}
 >
 	<Icon name={locked ? 'lock' : 'unlock'} size={16} />

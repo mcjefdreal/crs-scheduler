@@ -6,6 +6,15 @@ export interface Meeting {
 	room: string;
 }
 
+/** One availability bucket on a CRS row split by restriction group. */
+export interface SectionQuota {
+	group: string; // e.g. "IB: 2nd year C"
+	restrictions: string; // e.g. "For: BS Bio, B SEd (BioEd)(4 slots)"
+	slotsLeft: number;
+	capacity: number;
+	demand: number;
+}
+
 export interface Section {
 	crn: number;
 	code: string; // e.g. "Eng 13 WFU-3"
@@ -15,6 +24,8 @@ export interface Section {
 	slotsLeft: number;
 	capacity: number;
 	demand: number;
+	/** Per-restriction availability when CRS splits one section into quota rows. */
+	quotas?: SectionQuota[];
 	restrictions: string; // e.g. "Arch: For: Arch", "For: Freshman, DECL(20 slots)"
 	excluded: boolean; // auto-set by parser if section has access restrictions
 }

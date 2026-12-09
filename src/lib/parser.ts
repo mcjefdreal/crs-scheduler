@@ -1,4 +1,4 @@
-import type { Meeting, Section } from './types';
+import type { Meeting, Section, SectionQuota } from './types';
 
 // M=0, T=1, W=2, H=3, F=4, S=5
 /** Programs the user qualifies for — sections restricted TO these should NOT be auto-excluded */
@@ -99,7 +99,7 @@ function parseCapacity(text: string): { slotsLeft: number; capacity: number } {
  */
 export function parseCRSHtml(html: string): Section[] {
 	const doc = new DOMParser().parseFromString(html, 'text/html');
-	const rows = doc.querySelectorAll('tr');
+	const rows = [...doc.querySelectorAll('tr')];
 
 	const sections: Section[] = [];
 
@@ -107,8 +107,17 @@ export function parseCRSHtml(html: string): Section[] {
 	let rowspanDemand = 0;
 	let rowspanRemaining = 0;
 
-	for (const row of rows) {
-		const cells = row.querySelectorAll('td');
+	const cellText = (cell: Element | undefined) =>
+		(cell?.innerHTML ?? '')
+			.replace(/<br\s*\/?>/gi, ' ')
+			.replace(/<!--[\s\S]*?-->/g, '')
+			.replace(/<[^>]+>/g, ' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+
+	for (let rowIdx = 0; rowIdx < rows.length; rowIdx++) {
+		const row = rows[rowIdx];
+		const cells = [...row.querySelectorAll('td')];
 		if (cells.length < 8) {
 			// Row collapsed by rowspan on earlier columns — still consume demand carry-over
 			if (rowspanRemaining > 0) rowspanRemaining--;
@@ -152,10 +161,56 @@ export function parseCRSHtml(html: string): Section[] {
 		let restrictionsText = (cells[restrictionIdx]?.textContent ?? '').trim();
 		restrictionsText = restrictionsText.replace(/<!--[\s\S]*?-->/g, '').trim();
 
+		// Public rows can split one section into one sub-row per restriction
+		// group, each with its own slots and demand (e.g. BIO 120 THQR:
+		// "IB: 2nd year C" 12/12 demand 24 + "For: BS Bio…" 8/8 demand 6).
+		const sectionRowspan = parseInt(cells[0].getAttribute('rowspan') ?? '1', 10) || 1;
+		let quotas: SectionQuota[] | undefined;
+		if (isPublicFormat && sectionRowspan > 1) {
+			const quotaCells: Element[][] = [cells];
+			for (let k = 1; k < sectionRowspan && rowIdx + k < rows.length; k++) {
+				const subCells = [...rows[rowIdx + k].querySelectorAll('td')];
+				if (subCells.length >= 4) quotaCells.push(subCells);
+			}
+			rowIdx += quotaCells.length - 1;
+
+			const parseQuota = (
+				groupCell: Element | undefined,
+				slotsCell: Element | undefined,
+				demandCell: Element | undefined,
+				quotaRestrictionCell: Element | undefined
+			): SectionQuota => {
+				const { slotsLeft, capacity } = parseCapacity(slotsCell?.textContent ?? '');
+				return {
+					group: cellText(groupCell),
+					restrictions: cellText(quotaRestrictionCell),
+					slotsLeft,
+					capacity,
+					demand: parseInt(demandCell?.textContent ?? '', 10) || 0
+				};
+			};
+
+			const quotaRows = quotaCells.map((quotaRow, index) =>
+				index === 0
+					? parseQuota(quotaRow[5], quotaRow[6], quotaRow[7], quotaRow[8])
+					: parseQuota(quotaRow[0], quotaRow[1], quotaRow[2], quotaRow[3])
+			);
+			if (quotaRows.length > 1) quotas = quotaRows;
+		}
+
 		// Merge both sources — but only include remarks if they contain restriction-like text
 		const parts: string[] = [];
-		if (restrictionsText) parts.push(restrictionsText);
-		if (remarksText && /for\s+|reserved/i.test(remarksText)) parts.push(remarksText);
+		const pushPart = (text: string) => {
+			if (text && !parts.includes(text)) parts.push(text);
+		};
+		pushPart(restrictionsText);
+		if (quotas) {
+			for (const quota of quotas) {
+				pushPart(quota.group);
+				pushPart(quota.restrictions);
+			}
+		}
+		if (remarksText && /for\s+|reserved/i.test(remarksText)) pushPart(remarksText);
 		const restrictions = parts.join(' | ').replace(/\s+/g, ' ').trim();
 
 		// Check if the restriction's "For:" clause names a program the user is in.
@@ -166,12 +221,19 @@ export function parseCRSHtml(html: string): Section[] {
 			return programs.some((p) => ALLOWED_PROGRAMS.includes(p));
 		};
 
-		// Auto-exclude: restrictions column has restriction codes the user does NOT match
-		const excluded =
-			(restrictionsText.length > 0 &&
-				/for\s*:|reserved|^D\b/i.test(restrictionsText) &&
-				!allowedProgram(restrictionsText)) ||
-			(/for\s+.*only|reserved/i.test(remarksText) && !allowedProgram(remarksText));
+		const restrictedToOthers = (text: string) =>
+			text.length > 0 && /for\s*:|reserved|^D\b/i.test(text) && !allowedProgram(text);
+
+		// Auto-exclude: restrictions column has restriction codes the user does NOT match.
+		// With split quotas, the section stays visible while any quota is open.
+		const remarksExcluded =
+			/for\s+.*only|reserved/i.test(remarksText) && !allowedProgram(remarksText);
+		const excluded = quotas
+			? remarksExcluded || quotas.every((quota) => restrictedToOthers(quota.restrictions))
+			: remarksExcluded ||
+				(restrictionsText.length > 0 &&
+					/for\s*:|reserved|^D\b/i.test(restrictionsText) &&
+					!allowedProgram(restrictionsText));
 
 		// td[6]: Enrolled / Capacity
 		const enrolledText = (cells[6]?.textContent ?? '').trim();
@@ -192,15 +254,24 @@ export function parseCRSHtml(html: string): Section[] {
 			}
 		}
 
+		// When a quota matches an allowed program, its numbers are the ones the
+		// student competes for; otherwise keep the primary row's numbers.
+		const matchedQuota = quotas?.find(
+			(quota) =>
+				(quota.capacity > 0 || quota.slotsLeft > 0) &&
+				(allowedProgram(quota.restrictions) || allowedProgram(quota.group))
+		);
+
 		sections.push({
 			crn,
 			code,
 			units,
 			meetings,
 			instructor,
-			slotsLeft,
-			capacity,
-			demand,
+			slotsLeft: matchedQuota?.slotsLeft ?? slotsLeft,
+			capacity: matchedQuota?.capacity ?? capacity,
+			demand: matchedQuota?.demand ?? demand,
+			quotas,
 			restrictions,
 			excluded
 		});

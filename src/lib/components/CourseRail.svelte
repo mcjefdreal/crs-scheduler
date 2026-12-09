@@ -480,6 +480,19 @@
 												<span class="section-instructor">{section.instructor || 'TBA'}</span>
 												<span class="section-meeting">{meetingSummary(section)}</span>
 											</div>
+											{#if section.quotas && section.quotas.length > 0}
+												<div class="section-quotas">
+													{#each section.quotas as quota, quotaIndex (quotaIndex)}
+														<span
+															class="quota-item"
+															title={`${quota.group || `Quota ${quotaIndex + 1}`} · ${quota.slotsLeft}/${quota.capacity} slots · demand ${quota.demand}`}
+														>
+															{quota.group || `Quota ${quotaIndex + 1}`} · {quota.slotsLeft}/{quota.capacity}
+															slots · demand {quota.demand}
+														</span>
+													{/each}
+												</div>
+											{/if}
 										</div>
 										<div class="section-side">
 											<span class="section-slots"
@@ -1108,6 +1121,22 @@
 
 	.section-sub {
 		color: var(--color-ink-3);
+	}
+
+	.section-quotas {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		color: var(--color-ink-3);
+		font-size: var(--text-2xs);
+		line-height: var(--text-2xs--line-height);
+	}
+
+	.quota-item {
+		overflow: hidden;
+		min-width: 0;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.section-instructor {

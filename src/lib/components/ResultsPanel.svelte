@@ -534,7 +534,20 @@
 								</div>
 							</td>
 						</tr>
-						{#if restrictionText(section)}
+						{#if section.quotas && section.quotas.length > 0}
+							{#each section.quotas as quota, quotaIndex (quotaIndex)}
+								<tr class="restriction-row">
+									<td colspan="6">
+										<span class="restriction-text">
+											{quota.group || `Quota ${quotaIndex + 1}`}{#if quota.restrictions}&nbsp;· {quota.restrictions}{/if}
+										</span>
+									</td>
+									<td class="num">{quota.slotsLeft}/{quota.capacity}</td>
+									<td class="num">{quota.demand}</td>
+									<td class="no-print"></td>
+								</tr>
+							{/each}
+						{:else if restrictionText(section)}
 							<tr class="restriction-row">
 								<td colspan="9">
 									<span class="restriction-text">Restricted · {restrictionText(section)}</span>

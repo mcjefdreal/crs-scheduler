@@ -492,8 +492,13 @@
 							<td>{section.instructor || 'TBA'}</td>
 							<td>{meetingSummary(section)}</td>
 							<td>{roomSummary(section)}</td>
-							<td class="num">{section.slotsLeft}/{section.capacity}</td>
-							<td class="num">{section.demand}</td>
+							<td class="num"
+								>{#if section.quotas && section.quotas.length > 0}—{:else}{section
+										.slotsLeft}/{section.capacity}{/if}</td
+							>
+							<td class="num"
+								>{#if section.quotas && section.quotas.length > 0}—{:else}{section.demand}{/if}</td
+							>
 							<td class="actions-cell no-print">
 								<div class="row-actions">
 									{#if enrolled}
@@ -538,9 +543,10 @@
 							{#each section.quotas as quota, quotaIndex (quotaIndex)}
 								<tr class="restriction-row">
 									<td colspan="6">
-										<span class="restriction-text">
-											{quota.group || `Quota ${quotaIndex + 1}`}{#if quota.restrictions}&nbsp;· {quota.restrictions}{/if}
-										</span>
+										<span class="quota-group">{quota.group || `Quota ${quotaIndex + 1}`}</span>
+										{#if quota.restrictions}
+											<span class="quota-restriction">{quota.restrictions}</span>
+										{/if}
 									</td>
 									<td class="num">{quota.slotsLeft}/{quota.capacity}</td>
 									<td class="num">{quota.demand}</td>
@@ -1245,6 +1251,21 @@
 		color: var(--color-warn);
 		font-size: 12px;
 		line-height: 16px;
+	}
+
+	.quota-group,
+	.quota-restriction {
+		display: block;
+		font-size: 12px;
+		line-height: 16px;
+	}
+
+	.quota-group {
+		color: var(--color-ink-2);
+	}
+
+	.quota-restriction {
+		color: var(--color-warn);
 	}
 
 	.state {

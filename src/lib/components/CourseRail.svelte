@@ -119,7 +119,8 @@
 		new Map<string, { sections: number; restricted: number }>(
 			courses.map((course) => {
 				const restricted = course.sections.filter(
-					(section) => section.restrictions.trim().length > 0
+					(section) =>
+						section.restrictions.trim().length > 0 || (section.quotas?.length ?? 0) > 0
 				).length;
 				return [course.id, { sections: course.sections.length, restricted }] as const;
 			})
@@ -485,19 +486,28 @@
 													{#each section.quotas as quota, quotaIndex (quotaIndex)}
 														<span
 															class="quota-item"
-															title={`${quota.group || `Quota ${quotaIndex + 1}`} · ${quota.slotsLeft}/${quota.capacity} slots · demand ${quota.demand}`}
+															title={`${quota.group || `Quota ${quotaIndex + 1}`} · ${quota.slotsLeft}/${quota.capacity} slots · demand ${quota.demand}${quota.restrictions ? ` · ${quota.restrictions}` : ''}`}
 														>
-															{quota.group || `Quota ${quotaIndex + 1}`} · {quota.slotsLeft}/{quota.capacity}
-															slots · demand {quota.demand}
+															<span class="quota-line"
+																>{quota.group || `Quota ${quotaIndex + 1}`} · {quota.slotsLeft}/{quota.capacity}
+																slots · demand {quota.demand}</span
+															>
+															{#if quota.restrictions}
+																<span class="quota-line quota-restriction"
+																	>{quota.restrictions}</span
+																>
+															{/if}
 														</span>
 													{/each}
 												</div>
 											{/if}
 										</div>
 										<div class="section-side">
-											<span class="section-slots"
-												>{section.slotsLeft}/{section.capacity}</span
-											>
+											{#if !(section.quotas && section.quotas.length > 0)}
+												<span class="section-slots"
+													>{section.slotsLeft}/{section.capacity}</span
+												>
+											{/if}
 											{#if enrolled}
 												<button
 													type="button"
@@ -1133,10 +1143,19 @@
 	}
 
 	.quota-item {
-		overflow: hidden;
+		display: flex;
+		flex-direction: column;
 		min-width: 0;
+	}
+
+	.quota-line {
+		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.quota-restriction {
+		color: var(--color-warn);
 	}
 
 	.section-instructor {

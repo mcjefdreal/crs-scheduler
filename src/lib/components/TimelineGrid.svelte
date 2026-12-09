@@ -449,12 +449,29 @@
 				>
 				<dt>Room</dt>
 				<dd>{tooltip.block.meeting.room || 'TBA'}</dd>
-				<dt>Slots</dt>
-				<dd
-					>{tooltip.block.section.slotsLeft}/{tooltip.block.section.capacity}</dd
-				>
-				<dt>Demand</dt>
-				<dd>{tooltip.block.section.demand}</dd>
+				{#if tooltip.block.section.quotas && tooltip.block.section.quotas.length > 0}
+					<dt>Quotas</dt>
+					<dd class="popover-quotas">
+						{#each tooltip.block.section.quotas as quota, quotaIndex (quotaIndex)}
+							<span class="popover-quota">
+								<span class="popover-quota-group"
+									>{quota.group || `Quota ${quotaIndex + 1}`} · {quota.slotsLeft}/{quota.capacity} ·
+									demand {quota.demand}</span
+								>
+								{#if quota.restrictions}
+									<span class="popover-quota-restriction">{quota.restrictions}</span>
+								{/if}
+							</span>
+						{/each}
+					</dd>
+				{:else}
+					<dt>Slots</dt>
+					<dd
+						>{tooltip.block.section.slotsLeft}/{tooltip.block.section.capacity}</dd
+					>
+					<dt>Demand</dt>
+					<dd>{tooltip.block.section.demand}</dd>
+				{/if}
 			</dl>
 		</div>
 	{/if}
@@ -700,6 +717,23 @@
 		font-size: 11px;
 		line-height: 14px;
 		text-align: right;
+	}
+
+	.popover-quota {
+		display: block;
+	}
+
+	.popover-quota + .popover-quota {
+		margin-top: 4px;
+	}
+
+	.popover-quota-group {
+		display: block;
+	}
+
+	.popover-quota-restriction {
+		display: block;
+		color: var(--color-warn);
 	}
 
 	.visually-hidden {

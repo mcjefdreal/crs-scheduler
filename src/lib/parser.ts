@@ -198,19 +198,11 @@ export function parseCRSHtml(html: string): Section[] {
 			if (quotaRows.length > 1) quotas = quotaRows;
 		}
 
-		// Merge both sources — but only include remarks if they contain restriction-like text
+		// Keep the primary row's restriction text separate from quota rows; each
+		// quota carries its own restrictions and availability.
 		const parts: string[] = [];
-		const pushPart = (text: string) => {
-			if (text && !parts.includes(text)) parts.push(text);
-		};
-		pushPart(restrictionsText);
-		if (quotas) {
-			for (const quota of quotas) {
-				pushPart(quota.group);
-				pushPart(quota.restrictions);
-			}
-		}
-		if (remarksText && /for\s+|reserved/i.test(remarksText)) pushPart(remarksText);
+		if (restrictionsText) parts.push(restrictionsText);
+		if (remarksText && /for\s+|reserved/i.test(remarksText)) parts.push(remarksText);
 		const restrictions = parts.join(' | ').replace(/\s+/g, ' ').trim();
 
 		// Check if the restriction's "For:" clause names a program the user is in.

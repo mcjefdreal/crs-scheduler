@@ -174,7 +174,9 @@
 			course.sections
 				.filter(
 					(section) =>
-						section.restrictions.trim().length > 0 && !enrolledSet.has(section.crn)
+						(section.restrictions.trim().length > 0 ||
+							(section.quotas?.length ?? 0) > 0) &&
+						!enrolledSet.has(section.crn)
 				)
 				.map((section) => ({ courseId: course.id, courseName: course.name, section }))
 		)
@@ -1081,7 +1083,23 @@
 														<p class="meta">
 															{entry.courseName} · {entry.section.instructor || 'TBA'}
 														</p>
-														<p class="text-xs text-warn">{entry.section.restrictions}</p>
+														{#if entry.section.quotas && entry.section.quotas.length > 0}
+															<ul class="mt-1 list-none space-y-1 p-0">
+																{#each entry.section.quotas as quota, quotaIndex (quotaIndex)}
+																	<li class="text-xs">
+																		<span class="block text-ink-2"
+																			>{quota.group || `Quota ${quotaIndex + 1}`} · {quota.slotsLeft}/{quota.capacity}
+																			slots · demand {quota.demand}</span
+																		>
+																		{#if quota.restrictions}
+																			<span class="block text-warn">{quota.restrictions}</span>
+																		{/if}
+																	</li>
+																{/each}
+															</ul>
+														{:else}
+															<p class="text-xs text-warn">{entry.section.restrictions}</p>
+														{/if}
 													</div>
 													<button
 														type="button"

@@ -142,8 +142,8 @@
 
 	let innerWidth = $state(1280);
 	let sheetOpen = $state(false);
-	let sheetView = $state<'agenda' | 'grid'>('agenda');
-	let showRanking = $state(true);
+	let sheetView = $state<'agenda' | 'grid'>('grid');
+	let showRanking = $state(false);
 	let selectedCrn = $state<number | null>(null);
 	let listEl = $state<HTMLElement | null>(null);
 
@@ -329,7 +329,7 @@
 		onfocus(id);
 		selectedCrn = null;
 		if (!isWide) {
-			sheetView = 'agenda';
+			sheetView = 'grid';
 			sheetOpen = true;
 		}
 	}
@@ -740,6 +740,18 @@
 						<span class="preview-chance-value">{chanceLabel(focused)}</span>
 						<span class="chance-scope">{scopeLabel(explanation)}</span>
 					</p>
+					<button
+						type="button"
+						class="btn btn-quiet detail-toggle"
+						aria-expanded={showRanking}
+						aria-controls={rankingId}
+						onclick={() => (showRanking = !showRanking)}
+					>
+						Ranking detail
+						<span class="chevron" data-open={showRanking} aria-hidden="true">
+							<Icon name="chevron" size={16} />
+						</span>
+					</button>
 					{@render compareCheck(focused, focusedRank)}
 					{#if onprint}
 						<button type="button" class="btn btn-secondary print-btn" onclick={onprint}>
@@ -787,7 +799,7 @@
 					</div>
 				{/if}
 
-				{@render rankingDetail(focused, explanation, true)}
+				{@render rankingDetail(focused, explanation, showRanking)}
 				{@render sectionsTable(focused, focusedRank)}
 			</div>
 		</Dialog>
